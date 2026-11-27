@@ -1,13 +1,19 @@
-# 파이널 정리 조판 도구 (성공의 신화 양식)
-# 사용법 (sheet.py, fonts/, logo.png 가 같은 작업폴더에 있어야 한다)
+# 파이널 정리 조판 도구
+# 사용법 (sheet.py와 fonts/ 가 같은 작업폴더에 있어야 한다)
 #   python3 -I final.py render 작업폴더/final.json 작업폴더
 #       → 작업폴더/out/{title}_파이널.pdf (문제지), {title}_파이널_정답.pdf (같은 지면에 정답을 빨간 글씨로 채움)
-#   python3 -I final.py check 작업폴더/final.json      (검증만)
-#   python3 -I final.py textdump 작업폴더/final.json   (맞춤법 검사용: 모든 글을 위치 표시와 함께 출력)
+#   python3 -I final.py bind 작업폴더 --title "책 제목" 01.json 02.json …
+#       → 작업폴더/out/{책 제목}_문제.pdf, {책 제목}_정답.pdf (차례 + 지문마다 큰 제목 띠, 쪽 번호 이어짐)
+#   python3 -I final.py check 작업폴더/final.json      (검증만 + 함정 분포)
+#   python3 -I final.py textdump 작업폴더/final.json   (맞춤법 검사용: 지문 원문을 뺀 모든 글을 위치 표시와 함께 출력)
 # final.json
 #   {"title": "주택 임대차 보호", "source": "출처(선택)",
+#    "passage": [{"label": "", "items": [문단…]}],   ← 0. 지문 원문 (선택이지만 넣는 것이 기본)
 #    "diagram": [노드…],                       ← 1. 구조도 (빈칸은 {{정답}})
-#    "ox": [{"text": "진술", "ans": "O|X", "why": "근거·바로잡기", "tag": "함정 유형(선택)"} × 20]}
+#    "ox": [{"text": "진술", "ans": "O|X", "why": "근거·바로잡기", "tag": "함정 이름"} × 20]}
+# passage: 지문 하나면 label ""; 여러 개면 "가", "나"… items의 원소는
+#   "문단 글"  |  {"h": "소제목"}  |  {"c": "가운데 제목"}  |  {"li": "목록 줄"}  |  {"fn": "* 각주"}
+#   |  {"table": {"cap": "표 제목", "head": [...], "rows": [[...]]}}
 # 노드
 #   {"type":"section","title":"1문단 · …","items":[노드…]}         제목 띠가 있는 묶음(세로로 쌓음)
 #   {"type":"box","title":"(선택)","body":["줄", "- 점 목록"],"shape":"rect|round|pill|dashed|bold|gray|plain","w":1}
@@ -16,10 +22,11 @@
 #   {"type":"tree","root":노드,"children":[노드…],"w":1}             위에서 아래로 갈라지는 분류도
 #   {"type":"table","head":[…],"rows":[[…]],"w":1}                    비교표 (첫 열은 라벨)
 #   {"type":"note","text":"…"}                                        덧붙임 설명
-# 글 안 표시: [u]밑줄[/u], [b]굵게[/b], {{빈칸 정답}}
+# 글 안 표시: [u]밑줄[/u], [b]굵게[/b], {{빈칸 정답}} (빈칸은 구조도에만)
 import sys, os, re, json, html, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TRAPS = ["수단↔결과", "서술어 바꾸기", "범위", "달리/모두", "병렬문 꼬리"]   # 각 2문항 이상 (reference/출제_함정_분석.md)
 RED = "#d40000"
 
 def load_sheet(wd):
@@ -83,6 +90,15 @@ def validate(F):
             for r, row in enumerate(n["rows"]):
                 if len(row) != len(n["head"]): err.append(f"{p}.rows[{r}]: 칸 수가 head와 다름")
     for i, n in enumerate(F.get("diagram", [])): chk(n, f"diagram[{i}]")
+    for i, P in enumerate(F.get("passage", [])):
+        if not P.get("items"): err.append(f"passage[{i}]: items 비어 있음")
+        for j, it in enumerate(P.get("items", [])):
+            if isinstance(it, str): continue
+            if not isinstance(it, dict) or len(it) != 1 or next(iter(it)) not in ("h", "c", "li", "fn", "table"):
+                err.append(f"passage[{i}].items[{j}]: 문단 글이나 h/c/li/fn/table 가운데 하나여야 함"); continue
+            if "table" in it and any(len(r) != len(it["table"]["head"]) for r in it["table"]["rows"]):
+                err.append(f"passage[{i}].items[{j}]: 표의 칸 수가 head와 다름")
+        if "{{" in json.dumps(P, ensure_ascii=False): err.append(f"passage[{i}]: 지문 원문에는 빈칸을 넣지 않음")
     nb = 0
     for p, s in all_diagram_texts(F):
         for a in BL.findall(s):
@@ -98,6 +114,18 @@ def validate(F):
     nx = sum(o.get("ans") == "X" for o in ox)
     if ox and not 8 <= nx <= 12: err.append(f"OX의 X가 {nx}개 (8~12개)")
     return err, nb
+
+def trap_report(F):
+    """함정 분포와 부족한 함정(경고). 같은 함정이 네 문항 이상 이어지면 그것도 알린다."""
+    from collections import Counter
+    tags = [o.get("tag", "") for o in F.get("ox", [])]; c = Counter(tags)
+    short = [t for t in TRAPS if c[t] < 2]
+    run, best = 1, 1
+    for x, y in zip(tags, tags[1:]): run = run + 1 if x == y and x else 1; best = max(best, run)
+    msg = "함정 분포: " + ", ".join(f"{k} {v}" for k, v in c.most_common())
+    if short: msg += "\n경고: 2문항 미만인 함정 → " + ", ".join(short)
+    if best > 3: msg += f"\n경고: 같은 함정이 {best}문항 이어짐"
+    return msg
 
 # ───────── HTML ─────────
 class Ctx:
@@ -194,8 +222,8 @@ def passage_html(F):
             elif "fn" in it: q.append(f'<p class="pfn">{pinl(it["fn"])}</p>')
             elif "table" in it:
                 T = it["table"]
-                q.append('<table class="ptb"><tr>' + "".join(f"<th>{h}</th>" for h in T["head"]) + "</tr>"
-                         + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in T["rows"]) + "</table>"
+                q.append('<table class="ptb"><tr>' + "".join(f"<th>{pinl(h)}</th>" for h in T["head"]) + "</tr>"
+                         + "".join("<tr>" + "".join(f"<td>{pinl(c)}</td>" for c in r) + "</tr>" for r in T["rows"]) + "</table>"
                          + f'<p class="pcap">{pinl(T["cap"])}</p>')
     q.append("</div></section>")
     return "".join(q)
@@ -321,7 +349,8 @@ def cmd_render(fj, wd):
     if err: print("검증 실패:", *err, sep="\n - "); sys.exit(1)
     S = load_sheet(wd); S.setup(wd)
     name = S.safe(F["title"])
-    q, a = page_html(F, False), page_html(F, True)
+    big = S.head_html({"no": "", "title": F["title"]})
+    q, a = (big_first(page_html(F, ans), big) for ans in (False, True))
     CS = S.css(q + a + "Final한눈에보는구조도고난도OX20정답0123456789") + FCSS
     outs = []
     with S.Renderer() as R:
@@ -330,6 +359,53 @@ def cmd_render(fj, wd):
             n = S.stamp([pf], out, f'{F["title"]} {t}'); outs.append((out, n))
     for out, n in outs: print("PDF", out, n, "쪽")
     print("빈칸", nb, "개 / OX", len(F["ox"]), "문항 (X", sum(o["ans"] == "X" for o in F["ox"]), "개)")
+
+def big_first(body, big):
+    """첫 section 맨 위에 큰 제목 띠를 넣는다."""
+    i = body.index(">", body.index("<section")) + 1
+    return body[:i] + big + body[i:]
+
+STEPNAMES = ["지문", "구조도", "OX 20"]
+def cmd_bind(wd, title, files):
+    """파이널 여러 개를 차례가 있는 문제 책·정답 책으로 엮는다. 지문마다 첫 쪽에 '01 제목' 큰 띠."""
+    S = load_sheet(wd)
+    sets = [json.load(open(f, encoding="utf-8")) for f in files]
+    for f, F in zip(files, sets):
+        err, _ = validate(F)
+        if err: print(f"검증 실패: {f}", *err, sep="\n - "); sys.exit(1)
+    S.setup(wd); NAME = S.safe(title)
+    heads = [{"no": f"{i:02d}", "title": F["title"]} for i, F in enumerate(sets, 1)]
+    def parts(F, h, answer):
+        ps = [p.replace('<section class="pb">', "<section>", 1) for p in page_parts(F, answer)]
+        ps[0] = big_first(ps[0], S.head_html(h))
+        return ps
+    P = {ans: [parts(F, h, ans) for F, h in zip(sets, heads)] for ans in (False, True)}
+    alltxt = "".join("".join(ps) for v in P.values() for ps in v)
+    CS = S.css(alltxt + title + "차례본책정답과해설구조도OX20Final한눈에보는고난도지문원문0123456789·") + FCSS
+    outs = []
+    with S.Renderer() as R:
+        for ans in (False, True):
+            pdfs = [[R.pdf(x, CS) for x in ps] for ps in P[ans]]
+            def entries(start):
+                out, p = [], start
+                for h, ps, F in zip(heads, pdfs, sets):
+                    names = STEPNAMES if F.get("passage") else STEPNAMES[1:]
+                    e = {"no": h["no"], "title": h["title"], "page": p, "steps": []}
+                    for nm, pf in zip(names, ps): e["steps"].append((nm, p)); p += S.npages(pf)
+                    out.append(e)
+                return out
+            kind = "answers" if ans else "body"
+            t = R.pdf(S.toc_html(title, entries(1), kind), CS); tn = S.npages(t)
+            ent = entries(1 + tn); t = R.pdf(S.toc_html(title, ent, kind), CS)
+            assert S.npages(t) == tn, "차례 쪽수가 바뀜"
+            suf = "정답" if ans else "문제"
+            out = os.path.join(S.WD, "out", f"{NAME}_{suf}.pdf")
+            n = S.stamp([t] + [x for pr in pdfs for x in pr], out, f"{title} {suf}")
+            outs.append((out, n, ent))
+    for out, n, ent in outs:
+        print("PDF", out, n, "쪽")
+        for e in ent: print("   ", e["no"], e["title"], e["page"], "쪽", " ".join(f"{x}:{y}" for x, y in e["steps"]))
+    if outs[0][1] != outs[1][1]: print("경고: 문제 책과 정답 책의 쪽수가 다름 → 넘치는 파이널의 상자를 줄일 것")
 
 def cmd_textdump(fj):
     F = json.load(open(fj, encoding="utf-8"))
@@ -341,8 +417,11 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if not a: print(open(__file__, encoding="utf-8").read(1400)); sys.exit(0)
     if a[0] == "render": cmd_render(a[1], a[2])
+    elif a[0] == "bind": cmd_bind(a[1], a[a.index("--title") + 1], [f for f in a[2:] if f.endswith(".json")])
     elif a[0] == "textdump": cmd_textdump(a[1])
     elif a[0] == "check":
-        e, nb = validate(json.load(open(a[1], encoding="utf-8")))
+        F = json.load(open(a[1], encoding="utf-8")); e, nb = validate(F)
         print("검증 실패:", *e, sep="\n - ") if e else print(f"검증 통과 (빈칸 {nb}개)")
-    else: sys.exit("명령: render | check | textdump")
+        print(trap_report(F))
+        if e: sys.exit(1)
+    else: sys.exit("명령: render | bind | check | textdump")

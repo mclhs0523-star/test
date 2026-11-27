@@ -58,14 +58,15 @@ fi
 
 # 4) 점검
 SKD="$DEST/HakSeupJi"; T="$(mktemp -d)"
-cp "$SKD/scripts/sheet.py" "$SKD/scripts/fonts.py" "$SKD/scripts/final.py" "$SKD/assets/logo.png" "$T/"
+cp "$SKD/scripts/sheet.py" "$SKD/scripts/fonts.py" "$SKD/scripts/final.py" "$T/"
 "$PY" -I "$T/fonts.py" "$T" "$SKD" >"$T/log.txt" 2>&1 \
  && "$PY" -I "$T/sheet.py" makeone "$SKD/assets/selftest_content.json" "$T" >>"$T/log.txt" 2>&1 \
  && "$PY" -I "$T/sheet.py" bind "$T" --title 점검 "$T"/out/*_학습지세트.hwpx "$SKD/assets/selftest_content.json" >>"$T/log.txt" 2>&1 \
- && "$PY" -I "$T/final.py" render "$SKD/assets/final_sample.json" "$T" >>"$T/log.txt" 2>&1
+ && "$PY" -I "$T/final.py" render "$SKD/assets/final_sample.json" "$T" >>"$T/log.txt" 2>&1 \
+ && "$PY" -I "$T/final.py" bind "$T" --title 점검파이널 "$SKD/assets/final_sample.json" "$SKD/assets/final_sample.json" >>"$T/log.txt" 2>&1
 n=$(ls "$T/out" 2>/dev/null | grep -c -E '\.(pdf|hwpx)$' || true)
-if [ "$n" -ge 8 ]; then
-  say "점검 통과: 학습지 세트·본책·답지 PDF/HWPX, 파이널 PDF 생성 확인"
+if [ "$n" -ge 10 ]; then
+  say "점검 통과: 학습지 세트·본책·답지 PDF/HWPX, 파이널 PDF·파이널 모음 생성 확인"
   if command -v pdffonts >/dev/null; then
     t3=$(pdffonts "$T/out/점검_본책.pdf" | grep -c "Type 3" || true); say "Type 3 글꼴: $t3개 (0이어야 정상)"
   else

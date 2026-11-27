@@ -7,7 +7,7 @@
 #   python3 -I sheet.py extract 파일.hwpx 출력.txt        (HWPX 본문 글자를 꺼냄. content.json이 없는 HWPX를 되살릴 때)
 #   python3 -I sheet.py textdump 작업폴더/content.json    (맞춤법 검사용: 지문을 뺀 모든 글을 위치 표시와 함께 출력)
 #   python3 -I sheet.py check 작업폴더/content.json       (검증만)
-# 작업폴더에 fonts/NanumMyeongjo.ttf, fonts/NanumMyeongjoBold.ttf, fonts/Dotum.ttf, logo.png 가 있어야 한다(fonts.py가 준비).
+# 작업폴더에 fonts/NanumMyeongjo.ttf, fonts/NanumMyeongjoBold.ttf, fonts/Dotum.ttf 가 있어야 한다(fonts.py가 준비).
 import sys, os, re, io, json, html, zipfile
 from collections import Counter
 from xml.sax.saxutils import escape
@@ -16,18 +16,14 @@ CIRC = "①②③④⑤"
 CIRC20 = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
 STEPS = [(1, "직접 정리하기"), (2, "OX 정리와 빈칸 넣기"), (3, "초고난도 변형문제")]
 JSON_IN_HWPX = "학습지세트/content.json"
-WD = FD = LOGO = None
-LW = LH = 0
+WD = FD = None
 LF = {}
 
 def setup(wd):
-    global WD, FD, LOGO, LW, LH, LF
-    from PIL import Image
-    WD = os.path.abspath(wd); FD = os.path.join(WD, "fonts") + "/"; LOGO = os.path.join(WD, "logo.png")
+    global WD, FD, LF
+    WD = os.path.abspath(wd); FD = os.path.join(WD, "fonts") + "/"
     for f in ("NanumMyeongjo.ttf", "NanumMyeongjoBold.ttf", "Dotum.ttf"):
         if not os.path.exists(FD + f): sys.exit(f"글꼴 없음: {FD + f} (fonts.py를 먼저 실행)")
-    if not os.path.exists(LOGO): sys.exit(f"로고 없음: {LOGO}")
-    LW, LH = Image.open(LOGO).size
     LF = {"R": FD + "Dotum.ttf", "B": FD + "Dotum.ttf"}
     os.makedirs(os.path.join(WD, "out"), exist_ok=True)
 
@@ -81,7 +77,9 @@ def boxhtml(b):
     return f'<div class="bogi"><div class="bl"><span>&lt;보기&gt;</span></div>{inner}</div>'
 
 def head_html(head):
-    return f'<div class="sethead"><span class="sn">{head["no"]}</span><span class="st">{html.escape(head["title"])}</span></div>'
+    """세트(지문) 첫 쪽 위의 큰 제목: 흰 바탕, 굵은 윗줄, 큰 번호와 제목. 지문이 바뀌는 곳을 한눈에 보여 준다."""
+    sn = f'<span class="sn">{head["no"]}</span>' if head.get("no") else ""
+    return f'<div class="sethead">{sn}<span class="st">{html.escape(head["title"])}</span></div>'
 
 def set_html(C, head=None):
     """학습지 한 세트의 (본문 HTML, 정답과 해설 HTML)."""
@@ -214,9 +212,9 @@ u{{text-underline-offset:2.5px;text-decoration-thickness:.6pt;}}
 .qg th{{font-family:"Lab";font-weight:400;background:#ececec;}}
 .ex{{break-inside:avoid;margin-bottom:3mm;font-size:9pt;line-height:1.62;text-align:justify;}}
 .exh{{font-family:"Lab";font-weight:700;}}
-.sethead{{display:flex;align-items:baseline;gap:3mm;border-bottom:.6pt solid #000;padding-bottom:1.6mm;margin-bottom:5mm;}}
-.sethead .sn{{font-family:"Lab";font-size:15pt;line-height:1;}}
-.sethead .st{{font-family:"Lab";font-size:12pt;line-height:1.2;}}
+.sethead{{display:flex;align-items:baseline;gap:5mm;background:#fff;border-top:2.4pt solid #000;border-bottom:.6pt solid #000;padding:4.5mm 1mm 4mm;margin-bottom:6mm;break-inside:avoid;}}
+.sethead .sn{{font-family:"Lab";font-size:30pt;line-height:1;}}
+.sethead .st{{font-family:"Lab";font-size:22pt;line-height:1.25;}}
 .step1.withhead{{height:241mm;}}
 .toc{{}}
 .tochead{{border-bottom:2.5pt solid #000;margin-bottom:7mm;display:flex;align-items:flex-end;justify-content:space-between;}}
@@ -262,7 +260,7 @@ def find_pages(pdf, needles):
     return [next((i for i, t in enumerate(txt) if re.sub(r"\s+", "", n) in t), None) for n in needles]
 
 def stamp(pdfs, out, title):
-    """여러 PDF를 이어 붙이고 머리글(로고·밑줄)과 바닥 쪽 번호 '- n -'을 1부터 이어서 단다."""
+    """여러 PDF를 이어 붙이고 머리글(가는 밑줄)과 바닥 쪽 번호 '- n -'을 1부터 이어서 단다."""
     from pypdf import PdfReader, PdfWriter
     from reportlab.pdfgen import canvas
     from reportlab.lib.units import mm as RMM
@@ -274,8 +272,6 @@ def stamp(pdfs, out, title):
         for page in PdfReader(src).pages:
             k += 1
             buf = io.BytesIO(); c = canvas.Canvas(buf, pagesize=(PW, PH))
-            lh = 5.6 * RMM
-            c.drawImage(LOGO, 15 * RMM, PH - 11 * RMM - lh, width=lh * LW / LH, height=lh, mask="auto")
             c.setLineWidth(0.5); c.line(15 * RMM, PH - 18.5 * RMM, PW - 15 * RMM, PH - 18.5 * RMM)
             c.setFont("Lab", 9); c.drawCentredString(PW / 2, 9 * RMM, f"- {k} -")
             c.save(); buf.seek(0); page.merge_page(PdfReader(buf).pages[0]); wr.add_page(page)
@@ -374,28 +370,13 @@ def table(rows, widths, cell_bf, heights=None, spans=None, margin=(1.6, 1.6, 1.0
                   f'<hp:cellMargin left="{ml}" right="{mr}" top="{mt}" bottom="{mb}"/></hp:tc>')
         s += "</hp:tr>"
     return s + "</hp:tbl>"
-def pic(height_mm):
-    TID[0] += 1
-    ow, oh = LW * 75, LH * 75; h = mm(height_mm); w = int(h * LW / LH)
-    return (f'<hp:pic id="{TID[0]}" zOrder="1" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="{TID[0]}" reverse="0">'
-            f'<hp:offset x="0" y="0"/><hp:orgSz width="{ow}" height="{oh}"/><hp:curSz width="{w}" height="{h}"/><hp:flip horizontal="0" vertical="0"/>'
-            f'<hp:rotationInfo angle="0" centerX="{w//2}" centerY="{h//2}" rotateimage="1"/>'
-            '<hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/>'
-            f'<hc:scaMatrix e1="{w/ow:.6f}" e2="0" e3="0" e4="0" e5="{h/oh:.6f}" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/></hp:renderingInfo>'
-            f'<hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="{ow}" y="0"/><hc:pt2 x="{ow}" y="{oh}"/><hc:pt3 x="0" y="{oh}"/></hp:imgRect>'
-            f'<hp:imgClip left="0" right="{ow}" top="0" bottom="{oh}"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>'
-            f'<hp:imgDim dimwidth="{ow}" dimheight="{oh}"/><hc:img binaryItemIDRef="image1" bright="0" contrast="0" effect="REAL_PIC" alpha="0"/><hp:effects/>'
-            f'<hp:sz width="{w}" widthRelTo="ABSOLUTE" height="{h}" heightRelTo="ABSOLUTE" protect="0"/>'
-            '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>'
-            '<hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:shapeComment>로고</hp:shapeComment></hp:pic>')
-
 TEXTW = 180.0; COLW = (TEXTW - 9) / 2
 def colpr(n):
     line = '<hp:colLine type="SOLID" width="0.12 mm" color="#000000"/>' if n == 2 else ""
     return f'<hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="{n}" sameSz="1" sameGap="{mm(9)}">{line}</hp:colPr></hp:ctrl>'
 def sec_first(cols, restart=False):
     bline = bf(b="SOLID")
-    tb = table([[P_obj(pic(5.6), align="LEFT", ls=100)]], [TEXTW], lambda r, c: bline, heights=[8], margin=(0, 0, 0, 1.2), valign="BOTTOM")
+    tb = table([[P("", D, 8, align="LEFT", ls=100)]], [TEXTW], lambda r, c: bline, heights=[8], margin=(0, 0, 0, 1.2), valign="BOTTOM")
     hdr = (f'<hp:ctrl><hp:header id="{nid()}" applyPageType="BOTH"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="TOP" linkListIDRef="0" linkListNextIDRef="0" textWidth="{mm(TEXTW)}" textHeight="{mm(14)}" hasTextRef="0" hasNumRef="0">'
            f'{P_obj(tb, align="LEFT", ls=100)}</hp:subList></hp:header></hp:ctrl>')
     pbf = '<hp:pageBorderFill type="{t}" borderFillIDRef="1" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill>'
@@ -422,9 +403,11 @@ def hwpx_reset():
     bf(); bf(w="0.1 mm"); cp(); pp(ls=100)
 
 def hx_head(head):
-    line = bf(b="SOLID")
-    t = P(f'{head["no"]}   {head["title"]}', D, 12, True, align="LEFT", ls=120)
-    return P_obj(table([[t]], [TEXTW], lambda r, c: line, heights=[9], margin=(0, 0, 0, 1.5), valign="BOTTOM"), align="LEFT", ls=100, nxt=mm(4))
+    """head_html과 같은 큰 제목(흰 바탕, 굵은 윗줄·가는 밑줄)."""
+    line = bf(t="SOLID", b="SOLID", w="0.7 mm", bw="0.2 mm")
+    t = (f'<hp:p id="{nid()}" paraPrIDRef="{pp(align="LEFT", ls=120)}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">'
+         + mkruns(head["no"] + "   ", D, 24) + mkruns(head["title"], D, 18) + '</hp:p>')
+    return P_obj(table([[t]], [TEXTW], lambda r, c: line, heights=[17], margin=(1, 1, 3, 3), valign="CENTER"), align="LEFT", ls=100, nxt=mm(5))
 
 def hx_colchange(n):
     return f'<hp:p id="{nid()}" paraPrIDRef="{pp(ls=100)}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">{colpr(n)}</hp:run><hp:run charPrIDRef="0"><hp:t/></hp:run></hp:p>'
@@ -527,7 +510,6 @@ def hwpx_write(path, S, title, embed=None):
     hpf = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes" ?><opf:package {NS} version="" unique-identifier="" id="">'
            f'<opf:metadata><opf:title>{escape(title)}</opf:title><opf:language>ko</opf:language></opf:metadata>'
            '<opf:manifest><opf:item id="header" href="Contents/header.xml" media-type="application/xml"/>'
-           '<opf:item id="image1" href="BinData/image1.png" media-type="image/png" isEmbeded="1"/>'
            f'{items}<opf:item id="settings" href="settings.xml" media-type="application/xml"/></opf:manifest>'
            f'<opf:spine><opf:itemref idref="header" linear="yes"/>{spine}</opf:spine></opf:package>')
     PK = "http://www.hancom.co.kr/hwpml/2016/meta/pkg#"
@@ -551,7 +533,6 @@ def hwpx_write(path, S, title, embed=None):
         for n, d in files:
             if n.endswith((".xml", ".hpf", ".rdf")): etree.fromstring(d.encode("utf-8"))  # 형식 검사
             z.writestr(n, d.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
-        z.write(LOGO, "BinData/image1.png", compress_type=zipfile.ZIP_DEFLATED)
         if embed is not None:
             z.writestr(JSON_IN_HWPX, json.dumps(embed, ensure_ascii=False, indent=1).encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
 

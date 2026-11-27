@@ -1,6 +1,6 @@
 ---
 name: "HakSeupJi"
-description: "국어 지문으로 성공의 신화 양식 학습지 세트(Step 1~3, 정답과 해설)를 PDF·HWPX로 만들고(makeone), 여러 세트 한글 파일을 차례·연속 쪽 번호가 있는 본책과 답지로 엮고(bind), 지문 여러 개를 각각 세트로 만들어 바로 한 권으로 엮고(makeall), 지문 구조 도식화(빈칸)와 고난도 OX 20문항으로 된 파이널 정리를 만든다(final). 문제·해설은 마지막에 grammar-checker 스킬로 맞춤법을 자동 검사한다. 학습지, 변형문제, 파이널 정리, makeone, bind, makeall, final 요청에 사용."
+description: "국어 지문으로 성공의 신화 양식 학습지 세트(Step 1~3, 정답과 해설)를 PDF·HWPX로 만들고(makeone), 여러 세트 한글 파일을 차례·연속 쪽 번호가 있는 본책과 답지로 엮고(bind), 지문 여러 개를 각각 세트로 만들어 바로 한 권으로 엮고(makeall), 지문 원문·구조 도식화(빈칸)·고난도 OX 20문항으로 된 파이널 정리를 만들고 여러 개를 한 권으로 엮는다(final). 문제·해설은 마지막에 grammar-checker 스킬로 맞춤법을 자동 검사한다. 학습지, 변형문제, 파이널 정리, makeone, bind, makeall, final 요청에 사용."
 ---
 
 # HakSeupJi (학습지 세트 만들기)
@@ -12,13 +12,25 @@ description: "국어 지문으로 성공의 신화 양식 학습지 세트(Step 
 | **makeone** | 지문 하나(또는 엮어 읽기 묶음)로 학습지 세트 1개를 만든다. | 지문 파일(txt·pdf·hwp 등)이나 붙여 넣은 글 + `makeone` |
 | **bind** | makeone으로 만든 한글 파일(.hwpx) 여러 개를 본책 1권과 답지 1권으로 엮는다. | .hwpx 파일 여러 개 + `bind` (뒤에 책 제목을 붙여도 됨: `bind 2학기 독서 학습지`) |
 | **makeall** | 지문 여러 개를 **각각** makeone으로 세트로 만든 뒤, 이어서 bind로 본책·답지까지 한 번에 만든다. | 지문 파일 여러 개 + `makeall` (뒤에 책 제목: `makeall 2학기 독서 학습지`) |
-| **final** | 지문 하나로 **파이널 정리**를 만든다: ① 지문·정보 구조에 맞춘 도형 도식화(빈칸 30개 이상), ② 고난도 OX 20문항. 문제지 PDF와, 같은 지면에 정답을 빨간 글씨로 채운 정답 PDF가 나온다. | 지문 + `final` (makeone과 함께: `makeone final`) |
+| **final** | 지문 하나로 **파이널 정리**를 만든다: 0 지문 원문(2단) → 1 구조도(빈칸 30개 이상) → 2 고난도 OX 20. 문제지 PDF와, 같은 지면에 정답을 빨간 글씨로 채운 정답 PDF가 나온다. 지문이 여러 개면 지문마다 만든 뒤 **파이널 모음**(차례가 있는 문제 책·정답 책)으로 엮는다. | 지문 + `final` (여러 지문: `final bind 책 제목`, makeone과 함께: `makeone final`) |
 
-명령어 없이 "학습지 만들어줘"라고 하면 makeone, "엮어줘", "합쳐줘", "makebook"이라고 하면 bind로 처리한다. "각각 만들어서 엮어줘", "makeone 하고 bind", "한 권으로 만들어줘"처럼 지문 여러 개를 세트로 만들고 엮으라는 말은 makeall이다. "파이널", "구조도", "도식화", "최종 정리"는 final이다. `makeone final`처럼 함께 쓰면 같은 지문으로 둘 다 만든다(같은 작업 폴더). 지문이 여러 개인 final은 지문마다 하나씩 만든다. 지문 여러 개 + `makeone`만 쓰면 (가)(나)(다) 엮어 읽기 세트 **1개**다. 헷갈리면 한 줄로 어느 쪽인지 묻는다. 디자인과 구성은 이 문서와 `sheet.py`가 고정한다. 사용자가 바꾸라고 하지 않는 한 레이아웃·글꼴·문구를 바꾸지 않는다.
+말로 요청해도 아래처럼 해석한다. 헷갈리면 한 줄로 어느 쪽인지 묻는다.
+
+| 사용자가 한 말 | 처리 |
+|---|---|
+| "학습지 만들어줘" | makeone |
+| "엮어줘", "합쳐줘", "makebook" (.hwpx 첨부) | bind |
+| "각각 만들어서 엮어줘", "makeone 하고 bind", "한 권으로 만들어줘" (지문 여러 개) | makeall |
+| 지문 여러 개 + `makeone`만 | (가)(나)(다) 엮어 읽기 세트 **1개** |
+| "파이널", "구조도", "도식화", "최종 정리" | final |
+| 지문 여러 개 + final, "final bind", "파이널 모아서 엮어줘" | 지문마다 final → 파이널 모음 |
+| `makeone final` | 같은 지문으로 학습지 세트와 파이널 둘 다(같은 작업 폴더) |
+
+디자인과 구성은 이 문서와 `sheet.py`·`final.py`가 고정한다. 사용자가 바꾸라고 하지 않는 한 레이아웃·글꼴·문구를 바꾸지 않는다.
 
 ## 고정 양식 (바꾸지 말 것)
 
-- A4, 흑백. 표지 없음. 모든 쪽 머리글은 왼쪽 로고와 가는 밑줄뿐이고, 바닥에 `- n -` 쪽 번호를 단다.
+- A4, 흑백. 표지·로고 없음. 모든 쪽 머리글은 위쪽 가는 밑줄 하나뿐이고, 바닥에 `- n -` 쪽 번호를 단다.
 - 순서: Step 1 직접 정리하기 → Step 2 OX 정리와 빈칸 넣기 → Step 3 초고난도 변형문제 → 정답과 해설.
 - Step 머리는 검은 사각형 안의 'Step / 숫자'와 제목만 있다. 설명글·부제목은 넣지 않는다.
 - Step 1은 머리 아래 한 쪽 전체를 비워 둔다. 칸 나누기와 안내 문구는 넣지 않는다.
@@ -27,10 +39,12 @@ description: "국어 지문으로 성공의 신화 양식 학습지 세트(Step 
 - 정답과 해설은 2단이다. OX 정답표, X 진술 바로잡기, 빈칸 정답, 빠른 정답표, 문항별 해설 순서다.
 - 글꼴: 본문은 나눔명조, 라벨(Step 머리, 문항 번호, 지시문, 표 머리, 정답표, 차례 등)은 돋움이다. PDF와 HWPX 모두 같다. 시스템 기본 글꼴(본고딕·Noto, 나눔고딕 등)은 라벨에 쓰지 않는다. 돋움은 굵은 꼴이 없으므로 보통 굵기로 쓰고 굵기 합성은 끈다. 돋움에 없는 글자(⑯~⑳ 등)만 `sheet.py`가 나눔명조로 자동으로 채운다. PDF에 Type 3 글꼴이 들어가면 글자가 윤곽선처럼 깨져 보이므로 `sheet.py`의 방식(실제 TrueType 삽입)을 바꾸지 않는다.
 - 줄바꿈은 글자 단위, 양쪽 정렬이다(시험지와 같음).
-- **bind 본책**: 첫 쪽(들)은 차례, 이어서 세트마다 Step 1~3. 각 세트 첫 쪽(Step 1) 위에 `01  세트 제목` 띠를 단다. 쪽 번호는 차례 쪽을 1로 해서 끝까지 이어진다. 차례에는 세트 번호·제목·시작 쪽과, 그 아래 `Step 1 n쪽 · Step 2 n쪽 · Step 3 n쪽`이 한 줄로 들어간다. 차례의 쪽 번호는 바닥 쪽 번호와 똑같다.
-- **bind 답지**: 별도 파일. 차례(세트 번호·제목·쪽) 다음에 세트마다 `01  세트 제목` 띠 + 정답과 해설. 쪽 번호는 답지 안에서 1부터 다시 시작한다.
+- **지문이 바뀌는 곳 표시**: 엮은 책(본책·답지·파이널 모음)에서 세트마다 첫 쪽 맨 위에 **큰 제목 띠**를 단다. 흰 바탕에 굵은 윗줄과 가는 밑줄, 그 사이에 큰 번호(`01`)와 큰 제목이다. 파이널 단독 PDF도 첫 쪽(지문 원문) 위에 번호 없이 제목만 크게 단다. 띠의 모양은 `sheet.py`의 `head_html`(PDF)과 `hx_head`(HWPX)가 정한다.
+- **bind 본책**: 첫 쪽(들)은 차례, 이어서 세트마다 Step 1~3. 각 세트 첫 쪽(Step 1) 위에 큰 제목 띠를 단다. 쪽 번호는 차례 쪽을 1로 해서 끝까지 이어진다. 차례에는 세트 번호·제목·시작 쪽과, 그 아래 `Step 1 n쪽 · Step 2 n쪽 · Step 3 n쪽`이 한 줄로 들어간다. 차례의 쪽 번호는 바닥 쪽 번호와 똑같다.
+- **bind 답지**: 별도 파일. 차례(세트 번호·제목·쪽) 다음에 세트마다 큰 제목 띠 + 정답과 해설. 쪽 번호는 답지 안에서 1부터 다시 시작한다.
+- **파이널**: `Final 0 지문 원문`(2단, 시험지처럼) → `Final 1 한눈에 보는 구조도`(새 쪽) → `Final 2 고난도 OX 20`(새 쪽). 정답지는 문제지와 같은 지면에 빨간 글씨로 채운다. 문제지와 정답지는 쪽수가 같아야 한다. 파이널 모음은 차례(지문 번호·제목·시작 쪽, 그 아래 `지문 n쪽 · 구조도 n쪽 · OX 20 n쪽`) 다음에 지문마다 큰 제목 띠 + Final 0~2, 쪽 번호는 끝까지 이어진다. 파이널은 PDF만 만든다(HWPX 없음).
 
-## 공통 준비 (makeone·bind 모두 처음에 한 번)
+## 공통 준비 (모든 명령에서 처음에 한 번)
 
 작업 목록을 만들고 시작한다. 스킬 경로 `SKD`는 스킬을 불러올 때 표시되는 'Base directory'다.
 
@@ -40,7 +54,7 @@ SKD="<Base directory>"
 if [ -d /home/claude ] && [ -w /home/claude ]; then BASE=/home/claude; else BASE="$PWD/학습지_작업"; fi
 WD="$BASE/학습지_$(date +%m%d_%H%M)"; mkdir -p "$WD"
 if [ -f "$SKD/scripts/sheet.py" ]; then
-  cp "$SKD/scripts/sheet.py" "$SKD/scripts/fonts.py" "$SKD/scripts/final.py" "$WD/"; cp "$SKD/assets/logo.png" "$WD/"
+  cp "$SKD/scripts/sheet.py" "$SKD/scripts/fonts.py" "$SKD/scripts/final.py" "$WD/"
 else  # SKILL.md만 설치된 경우: 아래 '내장 파일'을 꺼낸다
   python3 -I - "$SKD/SKILL.md" "$WD" <<'E'
 import sys, re, base64
@@ -56,14 +70,12 @@ python3 -I "$WD/fonts.py" "$WD" "$SKD"
 ```
 
 - `fonts.py` 출력이 `MISSING`이면 글꼴을 찾지 못한 것이다. **HakSeupJi.zip(인수인계 zip)을 채팅에 첨부해 달라**고 하고 기다린다. 그 안에 나눔명조·돋움이 들어 있다. 나눔글꼴 설치 파일(`NanumFontSetup_Win_TTF`)이나 돋움 TTF, 시험지 글꼴 ZIP(`02_돋움/dotum-Regular.ttf`가 든 것)을 받아도 된다. 설치 파일과 ZIP은 `fonts.py`가 실행하지 않고 안에서 TTF만 꺼낸다. 돋움 대신 다른 고딕체로 바꿔 진행하지 않는다.
-- 사용자가 새 로고를 주면 흑백으로 바꿔 `$WD/logo.png`를 덮어쓴다.
-  ```python
-  from PIL import Image
-  im = Image.open(src).convert("RGBA"); bg = Image.new("RGBA", im.size, (255,255,255,255)); bg.alpha_composite(im)
-  bg.convert("L").point(lambda v: 0 if v < 90 else (255 if v > 235 else int((v-90)/145*255))).save(WD + "/logo.png")
-  ```
-- **출제 함정 분석(필수)**: 문제(Step 2 OX·Step 3·final OX)를 쓰기 전에 `$SKD/reference/출제_함정_분석.md`를 **반드시** 읽는다. 실제 시험의 오답률·학생 오답 원인에서 뽑은 함정 A~H와 적용 규칙이 들어 있다. 문항을 쓸 때 이 문서 4절의 규칙을 따른다. 실제 문항과 선지가 어떻게 생겼는지 확인하려면 원본 `$SKD/reference/참고시험지_고2_독서와작문_2026_2학기_1차.pdf`와 문항별 해설 `$SKD/reference/참고시험지_정답해설_고난도분석.md`를 본다(특히 <보기> 표·비교 문항을 만들 때).
-- 참고 시험지: `$SKD/reference/시험지_스타일_분석.md`가 있으면 문제를 쓰기 전에 읽는다. `$SKD/reference/`에 시험지 PDF가 있거나 사용자가 시험지 PDF를 첨부했으면 그것도 훑어보고 발문·<보기>·선지의 말투를 맞춘다. 레이아웃은 학습지 고정 양식을 따른다.
+
+## 문제를 쓰기 전에 읽을 것 (makeone·final 공통)
+
+- **출제 함정 분석(필수)**: Step 2 OX·Step 3·final OX를 쓰기 전에 `$SKD/reference/출제_함정_분석.md`를 **반드시** 읽는다. 실제 시험의 오답률·학생 오답 원인에서 뽑은 함정 A~H와 적용 규칙(4절)이 들어 있다.
+- **참고 시험지**: 발문·<보기>·선지의 말투는 `$SKD/reference/시험지_스타일_분석.md`를 따른다. 실제 문항과 선지는 원본 `$SKD/reference/참고시험지_고2_독서와작문_2026_2학기_1차.pdf`와 문항별 해설 `$SKD/reference/참고시험지_정답해설_고난도분석.md`에서 본다(특히 <보기> 표·비교 문항을 만들 때). 사용자가 시험지 PDF를 첨부했으면 그것도 훑어본다. 레이아웃은 학습지 고정 양식을 따른다.
+- **관계 지도**: 지문을 읽으면서 개념마다 정의, 지문이 붙인 서술어(성취·유지·실천 원리 등), 수단·결과·토대 관계, 범위 수식어(나아가·~에 한해·원칙적으로), 다른 개념과의 공통점·차이점('~ 모두', '~라는 점에서 동일')을 메모한다. 함정은 이 지도에서 한 칸만 바꿔 만든다.
 
 ## makeone 작업 순서
 
@@ -73,7 +85,7 @@ python3 -I "$WD/fonts.py" "$WD" "$SKD"
    - 원문에 있는 ㉠ 같은 표시는 살린다. 지문마다 ㉠이 따로 있으면 전체에서 겹치지 않게 ㉠, ㉡, ㉢…으로 다시 매긴다. 표시 뒤 낱말에는 밑줄을 친다(`㉠ [u]낱말[/u]`).
    - 어휘 문항용으로 ⓐ~ⓔ 다섯 곳을 골라 `ⓐ[u]낱말[/u]`처럼 표시한다. 여러 지문이면 지문들에 고루 나눈다. 바꿔 쓸 한자어가 분명히 있는 고유어 동사가 좋다(예: 깨질 → 와해될).
    - 표시를 넣을 때는 `str.replace`로 넣고, 원문에서 그 구절이 꼭 한 번만 나오는지 `assert`로 확인한다.
-3. **내용 쓰기**: 먼저 지문의 **관계 지도**를 메모한다. 개념마다 정의, 지문이 붙인 서술어(성취·유지·실천 원리 등), 수단·결과·토대 관계, 범위 수식어(나아가·~에 한해·원칙적으로), 다른 개념과의 공통점·차이점('~ 모두', '~라는 점에서 동일')을 적는다. 함정은 이 지도에서 한 칸만 바꿔 만든다(`reference/출제_함정_분석.md`). 그다음 아래 '문제 작성 기준'에 따라 `$WD/content.json`을 쓴다(스키마는 아래). Python으로 딕셔너리를 만들어 `json.dump(..., ensure_ascii=False)`로 저장한다.
+3. **내용 쓰기**: '문제를 쓰기 전에 읽을 것'을 먼저 하고 관계 지도를 메모한다. 그다음 아래 '문제 작성 기준'에 따라 `$WD/content.json`을 쓴다(스키마는 아래). Python으로 딕셔너리를 만들어 `json.dump(..., ensure_ascii=False)`로 저장한다.
 4. **검토**: '검토 체크리스트'를 문항마다 실제로 확인하고 고친다. `python3 -I "$WD/sheet.py" check "$WD/content.json"`로 형식도 확인한다.
 5. **맞춤법 검사 (마지막 검사, 항상 자동으로)**: 사용자가 따로 말하지 않아도 매번 한다. 건너뛰지 않는다.
    - `python3 -I "$WD/sheet.py" textdump "$WD/content.json" > "$WD/textdump.txt"`로 지문을 뺀 모든 글(OX 진술·바로잡기, 빈칸 요약문, 발문, <보기>, 선지, 해설)을 위치 표시와 함께 뽑는다.
@@ -105,7 +117,7 @@ python3 -I "$WD/fonts.py" "$WD" "$SKD"
 
 ## makeall 작업 순서 (makeone 여러 번 + bind 한 번)
 
-1. **준비**: '공통 준비'를 한 번 한다. 세트마다 `$WD/세트01/`, `$WD/세트02/`… 하위 폴더를 만들고 `sheet.py`, `fonts.py`, `logo.png`, `fonts/`를 복사해 둔다(또는 `fonts.py`를 각 폴더에 다시 돌린다).
+1. **준비**: '공통 준비'를 한 번 한다. 세트마다 `$WD/세트01/`, `$WD/세트02/`… 하위 폴더를 만들고 `sheet.py`, `fonts.py`, `final.py`, `fonts/`를 복사해 둔다(또는 `fonts.py`를 각 폴더에 다시 돌린다).
 2. **지문 나누기**: 첨부 파일 하나가 세트 하나다. 순서는 파일 이름 앞 번호(01_, 1., ①) → 없으면 이름순 → 사용자가 말한 순서가 있으면 그것. 붙여 넣은 글이면 `---`나 `[지문 1]`처럼 사용자가 나눈 대로 나눈다.
    - 사용자가 "1·2번은 엮어 읽기로"처럼 말하면 그 지문들은 한 세트((가)(나))로 묶는다.
    - 시작하기 전에 `세트 01: 파일이름 / 세트 02: …` 계획을 한 줄씩 알리고 바로 진행한다(묻지 않음).
@@ -115,8 +127,15 @@ python3 -I "$WD/fonts.py" "$WD" "$SKD"
 
 ## final 작업 순서 (파이널 정리)
 
-1. **준비**: '공통 준비'. makeone과 함께 하면 같은 `$WD`를 쓴다.
-2. **지문 읽기**: makeone 2단계와 같다(본문 글자는 바꾸지 않음). 지문을 문단별로 다시 읽고 아래 '구조 분석'을 먼저 메모한다.
+지문 하나에 `final.json` 하나다. 지문이 여러 개면 `01.json`, `02.json`…처럼 같은 `$WD`에 번호를 붙여 저장하고, 맨 끝에 모음으로 엮는다(11단계).
+
+1. **준비**: '공통 준비'. makeone과 함께 하면 같은 `$WD`를 쓴다. '문제를 쓰기 전에 읽을 것'을 한다.
+2. **지문 원문 넣기 (`passage`)**: 지문을 `passage`에 그대로 옮긴다. 이것이 `Final 0 지문 원문` 쪽이 된다.
+   - **본문 글자는 한 글자도 바꾸지 않는다.** PDF에서 뽑을 때 줄 끝에서 이어 붙이는 자리는 원문을 보고 띄어쓰기를 정한다(줄 끝 하이픈이나 낱말 중간 끊김에 주의). 다단 시험지는 단(왼쪽·오른쪽)을 나누어 뽑는다(`pdftotext -raw -x … -W …`). 그림으로만 된 지문은 크게 잘라 보며 옮긴다.
+   - 문단마다 문자열 하나. 소제목은 `{"h"}`, 가운데 큰 제목은 `{"c"}`, 목록 줄은 `{"li"}`, 각주는 `{"fn": "* 낱말 : 뜻."}`, 표나 그래프 수치는 `{"table": {"cap", "head", "rows"}}`로 넣는다.
+   - ㉠·ⓐ 표시는 살리고, 시험지에서 밑줄 친 낱말은 `[u]…[/u]`로 표시한다(확인할 수 없으면 표시만 둔다). 『책 이름』·「작품 이름」 같은 문장 부호도 살린다.
+   - 지문이 여러 개면 `[{"label": "가", …}, {"label": "나", …}]`, 하나면 `label: ""`.
+   - **구조도나 OX에서 쓰는 자료(<보기>, 표, 그래프, 고쳐 쓴 글 등)는 모두 `passage`에 넣는다**(`{"h": "<보기>"}` 다음에 글·표). 지문 쪽에 없는 자료를 근거로 문제를 내지 않는다.
 3. **구조 분석 (도식화 설계)**: 바로 그리지 말고 먼저 정한다.
    - 글 전체의 흐름: 문단마다 하는 일(문제 제기, 개념 정의, 대비, 해결책, 절차, 사례, 한계, 결론)과 문단 사이 관계.
    - 정보 구조: 각 문단 안의 핵심 개념 관계가 어떤 모양인지 고른다. 모양에 맞는 도형을 쓴다.
@@ -133,42 +152,57 @@ python3 -I "$WD/fonts.py" "$WD" "$SKD"
      | 문단 흐름 요약 | 맨 위 `section` 안에 `pill` 상자들을 `arrow`로 |
    - 문단(또는 의미 덩어리)마다 `section` 하나. 제목 띠에 `n문단 · 그 문단이 하는 일`을 쓴다. 맨 위에는 '글 전체' 흐름 section을 둔다.
    - 한 상자에 4줄 넘게 넣지 않는다. 길면 상자를 나누거나 표로 바꾼다. 문장 대신 '개념 → 결과', 'A: 설명'처럼 압축한다.
-4. **빈칸 뚫기**: 구조도 글 안에 `{{정답}}`으로 표시한다. 40~70개를 목표로 한다(최소 30).
+4. **범주 점검 (그리고 나서 바로)**: 구조도의 묶음이 지문과 맞는지 확인한다. 실제로 자주 틀린 곳이다.
+   - section 안에는 **그 문단의 내용만** 넣는다. 다른 문단의 내용이 섞였으면 그 문단의 section으로 옮긴다.
+   - 상자 하나에는 **한 범주만** 넣는다. 개념(정의)과 그 개념이 일으키는 결과, 문제(원인)와 해결책, 인물의 주장과 글쓴이의 평가는 상자를 나눈다. 상자 제목이 상자 안 내용 전체를 가리키는지 본다.
+   - 표의 칸에 지문에 없는 내용을 추론해 넣지 않는다. 지문에 없으면 `(지문에 없음)`으로 쓴다.
+   - 구조도와 OX의 근거가 되는 자료가 모두 `passage`에 있는지 본다(2단계).
+5. **빈칸 뚫기**: 구조도 글 안에 `{{정답}}`으로 표시한다. 40~70개를 목표로 한다(최소 30).
    - 뚫을 것: 핵심 개념어, 요건·조건, 시점(다음 날, ~한 날), 주체·대상, 범위(정해진 금액까지, 원칙적으로), 관계어(선순위/후순위, 뒤에), 숫자.
    - 정답은 지문의 표현 그대로 쓰고 짧게(1~8글자). 한 줄에 빈칸이 셋을 넘지 않게 하고, 빈칸만 남아 무엇을 묻는지 모르는 줄은 만들지 않는다.
    - 상자 제목은 대부분 남긴다(실마리). 같은 낱말을 여러 번 뚫어도 된다(반복 점검).
-5. **고난도 OX 20**: 아래 '파이널 OX 작성 기준'을 따른다. 각 문항에 `ans`, `why`(X는 바로잡기, O는 근거와 함정 포인트), `tag`(함정 유형 한두 낱말)를 쓴다.
-6. **final.json 저장**: 스키마는 `final.py` 머리 주석에 있다(아래 예시 참고). 견본은 `$SKD/assets/final_sample.json`.
+6. **고난도 OX 20**: 아래 '파이널 OX 작성 기준'을 따른다. 각 문항에 `ans`, `why`(X는 바로잡기, O는 근거와 함정 포인트), `tag`(함정 이름)를 쓴다.
+7. **final.json 저장·검증**: 스키마는 `final.py` 머리 주석에 있다. 견본은 `$SKD/assets/final_sample.json`(지문 원문·구조도·OX가 모두 든 완성본).
    ```json
    {"title":"주택 임대차 보호","source":"2023 3월 고2 21~25",
+    "passage":[{"label":"","items":["주택 임대차는 …","이 문제를 해결하기 위한 …",{"fn":"* 낱말 : 뜻."}]}],
     "diagram":[{"type":"section","title":"1문단 · 임차권은 왜 약한가","items":[
       {"type":"row","link":"vs","items":[
         {"type":"box","title":"채권","body":["- 특정한 {{채무자}}에게만 요구","- 예: ㉠ {{임차권}}"]},
         {"type":"box","title":"물권","shape":"gray","body":["- {{누구에게나}} 주장"]}]}]}],
-    "ox":[{"text":"…","ans":"X","tag":"시점","why":"…"}]}
+    "ox":[{"text":"…","ans":"X","tag":"수단↔결과","why":"…"}]}
    ```
-   `python3 -I "$WD/final.py" check "$WD/final.json"`로 확인한다(빈칸 30개 이상, OX 20개, X 8~12개).
-7. **맞춤법 검사 (자동)**: `python3 -I "$WD/final.py" textdump "$WD/final.json" > "$WD/final_textdump.txt"`로 뽑아 makeone 5단계와 같은 방법(grammar-checker)으로 검사한다. 빈칸 정답(`{{…}}` 안)은 지문 표현이므로 고치지 않는다.
-8. **조판**: `python3 -I "$WD/final.py" render "$WD/final.json" "$WD"` → `$WD/out/{title}_파이널.pdf`(문제지), `{title}_파이널_정답.pdf`(같은 지면에 빈칸 정답·OX 정답·근거를 빨간 글씨로).
-9. **눈으로 확인**: 두 PDF의 모든 쪽을 `pdftoppm -r 70`으로 본다. 상자 글이 넘치거나 겹치지 않는지, 화살표 방향이 맞는지, 빈칸 번호가 이어지는지, 정답 글씨가 빈칸 안에 들어가는지 본다. 문제가 있으면 상자를 나누거나 `w`(가로 비율)를 조정해 다시 조판한다.
-10. **전달**: 두 PDF를 SendUserFile로 보낸다. 답변은 짧게: 쪽수, 빈칸 수, OX의 O/X 수와 함정 유형 분포, 맞춤법 고친 곳 수. 파이널은 PDF만 만든다(HWPX 없음)는 점을 한 줄로 밝힌다.
+   `python3 -I "$WD/final.py" check "$WD/final.json"`로 확인한다(빈칸 30개 이상, OX 20개, X 8~12개, 지문 원문 형식). 함께 나오는 **함정 분포**에 '경고'가 있으면 OX를 고친다. 제목(`title`)은 큰 제목 띠에 들어가므로 15자 안팎으로 짧게, 출처(`source`)도 짧게 쓴다(길면 쪽 머리에서 겹친다).
+8. **맞춤법 검사 (자동)**: `python3 -I "$WD/final.py" textdump "$WD/final.json" > "$WD/final_textdump.txt"`로 뽑아 makeone 5단계와 같은 방법(grammar-checker)으로 검사한다. 지문 원문과 빈칸 정답(`{{…}}` 안)은 지문 표현이므로 고치지 않는다. 고친 곳은 `$WD/맞춤법_검사.txt`에 적는다.
+9. **조판**: `python3 -I "$WD/final.py" render "$WD/final.json" "$WD"` → `$WD/out/{title}_파이널.pdf`(문제지), `{title}_파이널_정답.pdf`(같은 지면에 빈칸 정답·OX 정답·근거를 빨간 글씨로).
+10. **눈으로 확인**: 두 PDF의 모든 쪽을 `pdftoppm -r 45`로 이어 붙여 보고, 구조도 쪽은 `-r 70`으로 크게 본다. 상자 글이 넘치거나 겹치지 않는지, 화살표 방향이 맞는지, 빈칸 번호가 이어지는지, 정답 글씨가 빈칸 안에 들어가는지 본다.
+    - **문제지와 정답지의 쪽수가 같아야 한다.** 빈칸 줄은 정답 글씨보다 길어서 문제지가 한 쪽 더 늘 수 있다. 그러면 상자를 합치거나 `note`로 바꾸어 줄인다.
+    - 쪽 아래쪽이 반 넘게 비고 다음 section이 다음 쪽으로 넘어갔으면, section 안의 상자를 합치거나 표로 바꾸어 한 쪽에 들어가게 한다.
+11. **모음으로 엮기 (지문이 여러 개일 때)**: `python3 -I "$WD/final.py" bind "$WD" --title "책 제목" "$WD"/01.json "$WD"/02.json …` (적은 순서대로) → `$WD/out/{책 제목}_문제.pdf`, `{책 제목}_정답.pdf`. 책 제목이 없으면 `파이널 정리 모음`. 차례 쪽과 지문마다의 큰 제목 띠를 `-r 60`으로 보고, 차례 쪽 번호를 바닥 쪽 번호와 두세 곳 대조한다. 출력 끝에 '경고: 쪽수가 다름'이 나오면 10단계처럼 줄인다. 순서를 바꾸거나 지문을 빼고 넣을 때는 json 목록만 바꿔 다시 엮는다.
+12. **전달**: 단독이면 두 PDF, 모음이면 모음 두 PDF(필요하면 지문별 PDF도)를 SendUserFile로 보낸다. 답변은 짧게: 쪽수(모음이면 지문 번호·제목·시작 쪽 표), 빈칸 수, OX의 O/X 수와 함정 분포, 맞춤법 고친 곳 수, 지문을 손으로 옮긴 곳(그림·이미지에서 옮겼거나 줄 이음 띄어쓰기를 판단한 곳)이 있으면 그 사실. 파이널은 PDF만 만든다(HWPX 없음)는 점을 한 줄로 밝힌다.
 
 ## 파이널 OX 작성 기준 (1등급컷 70점짜리 시험을 낸다는 생각으로)
 
 - **범주를 정확히 가른다.** 개념의 정의·요건·효과·적용 범위를 지문 그대로 쪼갠 뒤, 그중 하나만 살짝 어긋나게 만든다. 조금이라도 어긋나면 X다. 'A의 효력을 준다'와 'A가 된다', '원칙적으로'와 '언제나', '~할 수 있다'와 '~한다'를 구분한다.
-- **학생이 실수하는 지점을 노린다.** 문항마다 하나 이상:
-  - 개념 혼동: 이름이 비슷하거나 함께 나오는 두 개념의 요건·효과를 맞바꾼다.
-  - 요건 바꾸기·빼기·더하기: 필요 없는 요건을 넣거나(동의 필요), 요건 하나를 빼거나, 다른 개념의 요건으로 바꾼다.
-  - 시점: 그날/다음 날, 종료 전/후, 먼저/나중. 날짜를 주고 직접 따지게 한다.
-  - 순위·범위: 누구보다 앞서는지, 어디까지인지(전액/정해진 금액까지), 모든/일부.
-  - 단정: '~할 수 있다', '~하지 못할 수 있다'를 '~한다', '~할 수 없다'로.
-  - 주체·대상 뒤집기, 원인과 결과 뒤집기, 지문에 없는 내용 끼워 넣기(지문 밖).
-  - 맞는 진술도 함정처럼: 표현을 바꾸어 틀려 보이지만 맞는 O 문항을 8개 안팎 둔다. 지문 문장을 그대로 옮긴 O는 쓰지 않는다.
+- **실전 함정을 먼저 쓴다** (`reference/출제_함정_분석.md`). 아래 A~E는 **각각 두 문항 이상**, F~H는 지문에 맞으면 넣는다. `tag`에는 아래 이름을 그대로 쓴다(`check`가 이 이름으로 센다).
+
+  | 함정 | tag | 만드는 법 |
+  |---|---|---|
+  | A | `수단↔결과` | 'A로써 B', 'A를 통해 얻어지는 B', 원인과 결과, 목적과 수단의 자리를 맞바꾼다. |
+  | B | `서술어 바꾸기` | 앞 절반은 지문 그대로, 뒤의 서술어(효과·기능·성질) 하나만 다른 개념의 것으로 바꾼다. |
+  | C | `범위` | '나아가 ~까지'를 앞쪽만으로 좁히거나, '모든·유일한·오직·두 가지로만'으로 넓힌다. 조건('~라면')을 지운다. |
+  | D | `달리/모두` | 공통점을 'A는 B와 달리'로, 한쪽만의 특징을 'A와 B는 모두'로 바꾼다. 맞는 '모두' O 문항도 하나 둔다. |
+  | E | `병렬문 꼬리` | 'A는 ~하는, B는 ~하는 X이다'에서 끝의 X가 한쪽에만 맞게 한다. |
+  | F | `근거 없는 관계` | 맞는 정보에 지문에 없는 연결('~ 때문에', '~과 연결되어')을 덧붙인다. 원인 하나만 든 맞는 진술(`부분 제시`, O)과 짝을 이룬다. |
+  | G | `경계값·계산` | 수치·날짜를 주고 직접 계산하게 한다. 기준을 아주 조금 넘거나 겨우 안에 드는 값을 쓴다. |
+  | H | `긍정/부정` | 인물·이론이 어떤 대상을 긍정할지 비판할지를 뒤집는다. |
+
+- **그 밖의 함정** (tag는 짧은 이름으로): `시점`(그날/다음 날, 종료 전/후, 먼저/나중), `요건`(요건 더하기·빼기·바꾸기), `순위`, `주체`(주체·대상 뒤집기), `단정`('~할 수 있다'를 '~한다'로), `사례 적용`(가상 사례에 규칙 적용), `추론`, `부분 제시`(맞지만 틀려 보이는 O).
+- **맞는 진술도 함정처럼**: 표현을 바꾸어 틀려 보이지만 맞는 O 문항을 8개 안팎 둔다. 지문 문장을 그대로 옮긴 O는 쓰지 않는다.
 - **추론형을 섞는다.** 날짜·금액·순서가 든 짧은 가상 사례 진술을 5개 이상 넣는다. 지문의 규칙을 적용해야만 판단되게 한다.
-- 진술은 한두 문장, '~이다/~한다'로 끝맺는다. X는 8~12개. 같은 함정 유형이 세 문항 넘게 이어지지 않게 한다.
-- `why`: X는 '무엇이 어떻게 틀렸고 지문은 뭐라고 했는지', O는 '근거 문단과 헷갈리는 이유'를 1~2문장으로.
-- **실전 함정 반영**: `reference/출제_함정_분석.md`의 함정 A(수단↔결과), B(개념 서술어 바꾸기), C(범위 좁히기·넓히기), D('달리/모두'), E(병렬문 꼬리 성질)를 각각 두 문항 이상 넣는다. `tag`에는 이 함정 이름을 짧게 쓴다(예: `수단↔결과`, `달리/모두`).
-- **스스로 점검**: 문항마다 지문의 어느 문장으로 O/X가 갈리는지 짚는다. 해석에 따라 O도 X도 될 수 있는 문항은 고치거나 버린다.
+- 진술은 한두 문장, '~이다/~한다'로 끝맺는다. X는 8~12개. 같은 함정이 세 문항 넘게 이어지지 않게 한다. 문항은 대체로 지문 순서를 따른다.
+- `why`: X는 '무엇이 어떻게 틀렸고 지문은 뭐라고 했는지'를, O는 '근거 문단과 헷갈리는 이유'를 1~2문장으로 쓴다. 함정 이름이 드러나게 쓴다('수단과 결과가 바뀌었다', '앞부분은 맞다. …').
+- **스스로 점검**: 문항마다 지문의 어느 문장으로 O/X가 갈리는지 짚는다. 해석에 따라 O도 X도 될 수 있는 문항은 고치거나 버린다. 근거가 지문 쪽(`passage`)에 없는 문항은 쓰지 않는다.
 
 ## 맞춤법 검사 기준 (grammar-checker를 찾지 못했을 때만)
 
@@ -177,7 +211,7 @@ python3 -I "$WD/fonts.py" "$WD" "$SKD"
 - 볼 것: 되/돼, 안/않, 로서/로써, 던/든, 데/대, 율/률 같은 혼동; 의존 명사(것, 수, 줄, 뿐, 만큼)·보조 용언·단위 명사 띄어쓰기; 쉼표·마침표·따옴표; 주술 호응, 조사 오용, 이중 피동, 시제·높임 불일치, 중복 표현.
 - 인용한 지문 표현, 고유명사, ㉠·ⓐ 표시와 `[u]` 태그는 건드리지 않는다.
 
-## content.json 스키마
+## content.json 스키마 (makeone)
 
 ```json
 {
@@ -203,7 +237,7 @@ python3 -I "$WD/fonts.py" "$WD" "$SKD"
 - `blanks`의 빈칸은 정확히 `( ① )` 꼴(괄호, 공백, 원문자, 공백, 괄호)로 쓴다. 전체 번호는 ①부터 이어지고 20개를 넘지 않는다.
 - `ans`는 1~5다. 선지는 화면에 나올 순서 그대로 쓴다.
 
-## 문제 작성 기준
+## 문제 작성 기준 (makeone)
 
 참고 시험지는 고등학교 정기시험(독서와 작문) 스타일이다(자세한 분석은 `reference/시험지_스타일_분석.md`). 발문은 짧고 정형적이며 배점을 `[4.5점]`처럼 붙인다. 선지는 한두 문장이고 '~겠군.', '~이다.', '~한다.'로 끝맺는다.
 
@@ -269,13 +303,13 @@ python3 -I "$WD/fonts.py" "$WD" "$SKD"
 ### 해설
 - 정답이 왜 정답인지를 근거 문단과 함께 2~4문장으로 쓴다. 헷갈릴 만한 오답이 있으면 한 문장 덧붙인다.
 - 함정의 이름을 밝힌다(예: '수단과 결과를 바꾼 선지다', '공통점을 「달리」로 바꿨다', '앞부분은 정확하고 뒷부분의 서술어만 바뀌었다'). 매력적 오답은 왜 맞는지 한 문장으로 짚는다(예: '원인 하나만 들었을 뿐 틀린 말은 아니다').
-- 해설에는 선지 번호(①~⑤)를 쓰지 않는다. 내용으로 가리킨다. 정답 번호는 `build.py`가 자동으로 붙인다.
+- 해설에는 선지 번호(①~⑤)를 쓰지 않는다. 내용으로 가리킨다. 정답 번호는 `sheet.py`가 자동으로 붙인다.
 
 ### 문장
 - 자연스러운 한국어로 쓴다. '~에 의해', '~를 통해' 남발, 이중 피동, '~라고 할 수 있다' 같은 번역투와 상투어를 피한다. 한 문장에 정보를 셋 넘게 담지 않는다.
 - <보기> 사례와 외부 이론은 사실에 맞게 쓴다. 가상의 실험·사회는 '가상의', '가정한다'를 밝힌다.
 
-## 검토 체크리스트 (조판 전에 문항마다 확인)
+## 검토 체크리스트 (makeone, 조판 전에 문항마다 확인)
 - 정답이 하나뿐인가? '적절하지 않은' 문항이면 나머지 네 선지가 모두 지문(과 <보기>)으로 분명히 뒷받침되는가? '가장 적절한' 문항이면 나머지 넷이 모두 분명히 틀렸는가?
 - 정답 근거가 지문의 특정 문장으로 짚이는가? 해설이 그 근거를 대는가?
 - **복수 정답 점검**: '달리/모두' 선지와 범위 수식어(소극적·모든·유일한) 선지는 하나씩 지문 문장과 대조했는가? 공통점이 하나라도 있으면 '달리'는 틀린 말이 된다(참고 시험 12번의 복수 정답 소지 사례).
@@ -287,7 +321,7 @@ python3 -I "$WD/fonts.py" "$WD" "$SKD"
 
 ## 내장 파일
 
-SKILL.md만 설치되어 `scripts/` 폴더가 없을 때 '공통 준비' 단계가 아래 블록을 파일로 꺼낸다. 내용을 고치지 말 것.
+SKILL.md만 설치되어 `scripts/` 폴더가 없을 때 '공통 준비' 단계가 아래 블록을 파일로 꺼낸다. 이 블록은 `scripts/`의 사본이다. 직접 고치지 말고 `scripts/`를 고친 뒤 패키지 폴더에서 `python3 -I tools/sync_skill.py`를 돌려 다시 넣는다.
 
 ### sheet.py — 조판(makeone·bind, PDF·HWPX)
 <!-- file: sheet.py -->
@@ -301,7 +335,7 @@ SKILL.md만 설치되어 `scripts/` 폴더가 없을 때 '공통 준비' 단계�
 #   python3 -I sheet.py extract 파일.hwpx 출력.txt        (HWPX 본문 글자를 꺼냄. content.json이 없는 HWPX를 되살릴 때)
 #   python3 -I sheet.py textdump 작업폴더/content.json    (맞춤법 검사용: 지문을 뺀 모든 글을 위치 표시와 함께 출력)
 #   python3 -I sheet.py check 작업폴더/content.json       (검증만)
-# 작업폴더에 fonts/NanumMyeongjo.ttf, fonts/NanumMyeongjoBold.ttf, fonts/Dotum.ttf, logo.png 가 있어야 한다(fonts.py가 준비).
+# 작업폴더에 fonts/NanumMyeongjo.ttf, fonts/NanumMyeongjoBold.ttf, fonts/Dotum.ttf 가 있어야 한다(fonts.py가 준비).
 import sys, os, re, io, json, html, zipfile
 from collections import Counter
 from xml.sax.saxutils import escape
@@ -310,18 +344,14 @@ CIRC = "①②③④⑤"
 CIRC20 = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
 STEPS = [(1, "직접 정리하기"), (2, "OX 정리와 빈칸 넣기"), (3, "초고난도 변형문제")]
 JSON_IN_HWPX = "학습지세트/content.json"
-WD = FD = LOGO = None
-LW = LH = 0
+WD = FD = None
 LF = {}
 
 def setup(wd):
-    global WD, FD, LOGO, LW, LH, LF
-    from PIL import Image
-    WD = os.path.abspath(wd); FD = os.path.join(WD, "fonts") + "/"; LOGO = os.path.join(WD, "logo.png")
+    global WD, FD, LF
+    WD = os.path.abspath(wd); FD = os.path.join(WD, "fonts") + "/"
     for f in ("NanumMyeongjo.ttf", "NanumMyeongjoBold.ttf", "Dotum.ttf"):
         if not os.path.exists(FD + f): sys.exit(f"글꼴 없음: {FD + f} (fonts.py를 먼저 실행)")
-    if not os.path.exists(LOGO): sys.exit(f"로고 없음: {LOGO}")
-    LW, LH = Image.open(LOGO).size
     LF = {"R": FD + "Dotum.ttf", "B": FD + "Dotum.ttf"}
     os.makedirs(os.path.join(WD, "out"), exist_ok=True)
 
@@ -375,7 +405,9 @@ def boxhtml(b):
     return f'<div class="bogi"><div class="bl"><span>&lt;보기&gt;</span></div>{inner}</div>'
 
 def head_html(head):
-    return f'<div class="sethead"><span class="sn">{head["no"]}</span><span class="st">{html.escape(head["title"])}</span></div>'
+    """세트(지문) 첫 쪽 위의 큰 제목: 흰 바탕, 굵은 윗줄, 큰 번호와 제목. 지문이 바뀌는 곳을 한눈에 보여 준다."""
+    sn = f'<span class="sn">{head["no"]}</span>' if head.get("no") else ""
+    return f'<div class="sethead">{sn}<span class="st">{html.escape(head["title"])}</span></div>'
 
 def set_html(C, head=None):
     """학습지 한 세트의 (본문 HTML, 정답과 해설 HTML)."""
@@ -508,9 +540,9 @@ u{{text-underline-offset:2.5px;text-decoration-thickness:.6pt;}}
 .qg th{{font-family:"Lab";font-weight:400;background:#ececec;}}
 .ex{{break-inside:avoid;margin-bottom:3mm;font-size:9pt;line-height:1.62;text-align:justify;}}
 .exh{{font-family:"Lab";font-weight:700;}}
-.sethead{{display:flex;align-items:baseline;gap:3mm;border-bottom:.6pt solid #000;padding-bottom:1.6mm;margin-bottom:5mm;}}
-.sethead .sn{{font-family:"Lab";font-size:15pt;line-height:1;}}
-.sethead .st{{font-family:"Lab";font-size:12pt;line-height:1.2;}}
+.sethead{{display:flex;align-items:baseline;gap:5mm;background:#fff;border-top:2.4pt solid #000;border-bottom:.6pt solid #000;padding:4.5mm 1mm 4mm;margin-bottom:6mm;break-inside:avoid;}}
+.sethead .sn{{font-family:"Lab";font-size:30pt;line-height:1;}}
+.sethead .st{{font-family:"Lab";font-size:22pt;line-height:1.25;}}
 .step1.withhead{{height:241mm;}}
 .toc{{}}
 .tochead{{border-bottom:2.5pt solid #000;margin-bottom:7mm;display:flex;align-items:flex-end;justify-content:space-between;}}
@@ -556,7 +588,7 @@ def find_pages(pdf, needles):
     return [next((i for i, t in enumerate(txt) if re.sub(r"\s+", "", n) in t), None) for n in needles]
 
 def stamp(pdfs, out, title):
-    """여러 PDF를 이어 붙이고 머리글(로고·밑줄)과 바닥 쪽 번호 '- n -'을 1부터 이어서 단다."""
+    """여러 PDF를 이어 붙이고 머리글(가는 밑줄)과 바닥 쪽 번호 '- n -'을 1부터 이어서 단다."""
     from pypdf import PdfReader, PdfWriter
     from reportlab.pdfgen import canvas
     from reportlab.lib.units import mm as RMM
@@ -568,8 +600,6 @@ def stamp(pdfs, out, title):
         for page in PdfReader(src).pages:
             k += 1
             buf = io.BytesIO(); c = canvas.Canvas(buf, pagesize=(PW, PH))
-            lh = 5.6 * RMM
-            c.drawImage(LOGO, 15 * RMM, PH - 11 * RMM - lh, width=lh * LW / LH, height=lh, mask="auto")
             c.setLineWidth(0.5); c.line(15 * RMM, PH - 18.5 * RMM, PW - 15 * RMM, PH - 18.5 * RMM)
             c.setFont("Lab", 9); c.drawCentredString(PW / 2, 9 * RMM, f"- {k} -")
             c.save(); buf.seek(0); page.merge_page(PdfReader(buf).pages[0]); wr.add_page(page)
@@ -668,28 +698,13 @@ def table(rows, widths, cell_bf, heights=None, spans=None, margin=(1.6, 1.6, 1.0
                   f'<hp:cellMargin left="{ml}" right="{mr}" top="{mt}" bottom="{mb}"/></hp:tc>')
         s += "</hp:tr>"
     return s + "</hp:tbl>"
-def pic(height_mm):
-    TID[0] += 1
-    ow, oh = LW * 75, LH * 75; h = mm(height_mm); w = int(h * LW / LH)
-    return (f'<hp:pic id="{TID[0]}" zOrder="1" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="{TID[0]}" reverse="0">'
-            f'<hp:offset x="0" y="0"/><hp:orgSz width="{ow}" height="{oh}"/><hp:curSz width="{w}" height="{h}"/><hp:flip horizontal="0" vertical="0"/>'
-            f'<hp:rotationInfo angle="0" centerX="{w//2}" centerY="{h//2}" rotateimage="1"/>'
-            '<hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/>'
-            f'<hc:scaMatrix e1="{w/ow:.6f}" e2="0" e3="0" e4="0" e5="{h/oh:.6f}" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/></hp:renderingInfo>'
-            f'<hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="{ow}" y="0"/><hc:pt2 x="{ow}" y="{oh}"/><hc:pt3 x="0" y="{oh}"/></hp:imgRect>'
-            f'<hp:imgClip left="0" right="{ow}" top="0" bottom="{oh}"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>'
-            f'<hp:imgDim dimwidth="{ow}" dimheight="{oh}"/><hc:img binaryItemIDRef="image1" bright="0" contrast="0" effect="REAL_PIC" alpha="0"/><hp:effects/>'
-            f'<hp:sz width="{w}" widthRelTo="ABSOLUTE" height="{h}" heightRelTo="ABSOLUTE" protect="0"/>'
-            '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>'
-            '<hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:shapeComment>로고</hp:shapeComment></hp:pic>')
-
 TEXTW = 180.0; COLW = (TEXTW - 9) / 2
 def colpr(n):
     line = '<hp:colLine type="SOLID" width="0.12 mm" color="#000000"/>' if n == 2 else ""
     return f'<hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="{n}" sameSz="1" sameGap="{mm(9)}">{line}</hp:colPr></hp:ctrl>'
 def sec_first(cols, restart=False):
     bline = bf(b="SOLID")
-    tb = table([[P_obj(pic(5.6), align="LEFT", ls=100)]], [TEXTW], lambda r, c: bline, heights=[8], margin=(0, 0, 0, 1.2), valign="BOTTOM")
+    tb = table([[P("", D, 8, align="LEFT", ls=100)]], [TEXTW], lambda r, c: bline, heights=[8], margin=(0, 0, 0, 1.2), valign="BOTTOM")
     hdr = (f'<hp:ctrl><hp:header id="{nid()}" applyPageType="BOTH"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="TOP" linkListIDRef="0" linkListNextIDRef="0" textWidth="{mm(TEXTW)}" textHeight="{mm(14)}" hasTextRef="0" hasNumRef="0">'
            f'{P_obj(tb, align="LEFT", ls=100)}</hp:subList></hp:header></hp:ctrl>')
     pbf = '<hp:pageBorderFill type="{t}" borderFillIDRef="1" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill>'
@@ -716,9 +731,11 @@ def hwpx_reset():
     bf(); bf(w="0.1 mm"); cp(); pp(ls=100)
 
 def hx_head(head):
-    line = bf(b="SOLID")
-    t = P(f'{head["no"]}   {head["title"]}', D, 12, True, align="LEFT", ls=120)
-    return P_obj(table([[t]], [TEXTW], lambda r, c: line, heights=[9], margin=(0, 0, 0, 1.5), valign="BOTTOM"), align="LEFT", ls=100, nxt=mm(4))
+    """head_html과 같은 큰 제목(흰 바탕, 굵은 윗줄·가는 밑줄)."""
+    line = bf(t="SOLID", b="SOLID", w="0.7 mm", bw="0.2 mm")
+    t = (f'<hp:p id="{nid()}" paraPrIDRef="{pp(align="LEFT", ls=120)}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">'
+         + mkruns(head["no"] + "   ", D, 24) + mkruns(head["title"], D, 18) + '</hp:p>')
+    return P_obj(table([[t]], [TEXTW], lambda r, c: line, heights=[17], margin=(1, 1, 3, 3), valign="CENTER"), align="LEFT", ls=100, nxt=mm(5))
 
 def hx_colchange(n):
     return f'<hp:p id="{nid()}" paraPrIDRef="{pp(ls=100)}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="0">{colpr(n)}</hp:run><hp:run charPrIDRef="0"><hp:t/></hp:run></hp:p>'
@@ -821,7 +838,6 @@ def hwpx_write(path, S, title, embed=None):
     hpf = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes" ?><opf:package {NS} version="" unique-identifier="" id="">'
            f'<opf:metadata><opf:title>{escape(title)}</opf:title><opf:language>ko</opf:language></opf:metadata>'
            '<opf:manifest><opf:item id="header" href="Contents/header.xml" media-type="application/xml"/>'
-           '<opf:item id="image1" href="BinData/image1.png" media-type="image/png" isEmbeded="1"/>'
            f'{items}<opf:item id="settings" href="settings.xml" media-type="application/xml"/></opf:manifest>'
            f'<opf:spine><opf:itemref idref="header" linear="yes"/>{spine}</opf:spine></opf:package>')
     PK = "http://www.hancom.co.kr/hwpml/2016/meta/pkg#"
@@ -845,7 +861,6 @@ def hwpx_write(path, S, title, embed=None):
         for n, d in files:
             if n.endswith((".xml", ".hpf", ".rdf")): etree.fromstring(d.encode("utf-8"))  # 형식 검사
             z.writestr(n, d.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
-        z.write(LOGO, "BinData/image1.png", compress_type=zipfile.ZIP_DEFLATED)
         if embed is not None:
             z.writestr(JSON_IN_HWPX, json.dumps(embed, ensure_ascii=False, indent=1).encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
 
@@ -971,19 +986,25 @@ if __name__ == "__main__":
     else: sys.exit("명령: makeone | bind | extract | textdump | check")
 ```
 
-### final.py — 파이널 정리 조판(구조도·OX, PDF)
+### final.py — 파이널 정리 조판(지문 원문·구조도·OX, 단독과 모음, PDF)
 <!-- file: final.py -->
 ```python
-# 파이널 정리 조판 도구 (성공의 신화 양식)
-# 사용법 (sheet.py, fonts/, logo.png 가 같은 작업폴더에 있어야 한다)
+# 파이널 정리 조판 도구
+# 사용법 (sheet.py와 fonts/ 가 같은 작업폴더에 있어야 한다)
 #   python3 -I final.py render 작업폴더/final.json 작업폴더
 #       → 작업폴더/out/{title}_파이널.pdf (문제지), {title}_파이널_정답.pdf (같은 지면에 정답을 빨간 글씨로 채움)
-#   python3 -I final.py check 작업폴더/final.json      (검증만)
-#   python3 -I final.py textdump 작업폴더/final.json   (맞춤법 검사용: 모든 글을 위치 표시와 함께 출력)
+#   python3 -I final.py bind 작업폴더 --title "책 제목" 01.json 02.json …
+#       → 작업폴더/out/{책 제목}_문제.pdf, {책 제목}_정답.pdf (차례 + 지문마다 큰 제목 띠, 쪽 번호 이어짐)
+#   python3 -I final.py check 작업폴더/final.json      (검증만 + 함정 분포)
+#   python3 -I final.py textdump 작업폴더/final.json   (맞춤법 검사용: 지문 원문을 뺀 모든 글을 위치 표시와 함께 출력)
 # final.json
 #   {"title": "주택 임대차 보호", "source": "출처(선택)",
+#    "passage": [{"label": "", "items": [문단…]}],   ← 0. 지문 원문 (선택이지만 넣는 것이 기본)
 #    "diagram": [노드…],                       ← 1. 구조도 (빈칸은 {{정답}})
-#    "ox": [{"text": "진술", "ans": "O|X", "why": "근거·바로잡기", "tag": "함정 유형(선택)"} × 20]}
+#    "ox": [{"text": "진술", "ans": "O|X", "why": "근거·바로잡기", "tag": "함정 이름"} × 20]}
+# passage: 지문 하나면 label ""; 여러 개면 "가", "나"… items의 원소는
+#   "문단 글"  |  {"h": "소제목"}  |  {"c": "가운데 제목"}  |  {"li": "목록 줄"}  |  {"fn": "* 각주"}
+#   |  {"table": {"cap": "표 제목", "head": [...], "rows": [[...]]}}
 # 노드
 #   {"type":"section","title":"1문단 · …","items":[노드…]}         제목 띠가 있는 묶음(세로로 쌓음)
 #   {"type":"box","title":"(선택)","body":["줄", "- 점 목록"],"shape":"rect|round|pill|dashed|bold|gray|plain","w":1}
@@ -992,10 +1013,11 @@ if __name__ == "__main__":
 #   {"type":"tree","root":노드,"children":[노드…],"w":1}             위에서 아래로 갈라지는 분류도
 #   {"type":"table","head":[…],"rows":[[…]],"w":1}                    비교표 (첫 열은 라벨)
 #   {"type":"note","text":"…"}                                        덧붙임 설명
-# 글 안 표시: [u]밑줄[/u], [b]굵게[/b], {{빈칸 정답}}
+# 글 안 표시: [u]밑줄[/u], [b]굵게[/b], {{빈칸 정답}} (빈칸은 구조도에만)
 import sys, os, re, json, html, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TRAPS = ["수단↔결과", "서술어 바꾸기", "범위", "달리/모두", "병렬문 꼬리"]   # 각 2문항 이상 (reference/출제_함정_분석.md)
 RED = "#d40000"
 
 def load_sheet(wd):
@@ -1059,6 +1081,15 @@ def validate(F):
             for r, row in enumerate(n["rows"]):
                 if len(row) != len(n["head"]): err.append(f"{p}.rows[{r}]: 칸 수가 head와 다름")
     for i, n in enumerate(F.get("diagram", [])): chk(n, f"diagram[{i}]")
+    for i, P in enumerate(F.get("passage", [])):
+        if not P.get("items"): err.append(f"passage[{i}]: items 비어 있음")
+        for j, it in enumerate(P.get("items", [])):
+            if isinstance(it, str): continue
+            if not isinstance(it, dict) or len(it) != 1 or next(iter(it)) not in ("h", "c", "li", "fn", "table"):
+                err.append(f"passage[{i}].items[{j}]: 문단 글이나 h/c/li/fn/table 가운데 하나여야 함"); continue
+            if "table" in it and any(len(r) != len(it["table"]["head"]) for r in it["table"]["rows"]):
+                err.append(f"passage[{i}].items[{j}]: 표의 칸 수가 head와 다름")
+        if "{{" in json.dumps(P, ensure_ascii=False): err.append(f"passage[{i}]: 지문 원문에는 빈칸을 넣지 않음")
     nb = 0
     for p, s in all_diagram_texts(F):
         for a in BL.findall(s):
@@ -1074,6 +1105,18 @@ def validate(F):
     nx = sum(o.get("ans") == "X" for o in ox)
     if ox and not 8 <= nx <= 12: err.append(f"OX의 X가 {nx}개 (8~12개)")
     return err, nb
+
+def trap_report(F):
+    """함정 분포와 부족한 함정(경고). 같은 함정이 네 문항 이상 이어지면 그것도 알린다."""
+    from collections import Counter
+    tags = [o.get("tag", "") for o in F.get("ox", [])]; c = Counter(tags)
+    short = [t for t in TRAPS if c[t] < 2]
+    run, best = 1, 1
+    for x, y in zip(tags, tags[1:]): run = run + 1 if x == y and x else 1; best = max(best, run)
+    msg = "함정 분포: " + ", ".join(f"{k} {v}" for k, v in c.most_common())
+    if short: msg += "\n경고: 2문항 미만인 함정 → " + ", ".join(short)
+    if best > 3: msg += f"\n경고: 같은 함정이 {best}문항 이어짐"
+    return msg
 
 # ───────── HTML ─────────
 class Ctx:
@@ -1145,7 +1188,49 @@ def head(num, title, sub, answer):
             f'<div class="steptitle"><h2>{html.escape(title)}{tag}</h2></div>'
             f'<div class="fsub">{html.escape(sub)}</div></div>')
 
+def pinl(t):
+    t = html.escape(t, quote=False)
+    return t.replace("[u]", "<u>").replace("[/u]", "</u>").replace("[b]", "<b>").replace("[/b]", "</b>")
+
+def passage_html(F):
+    """지문 원문 쪽 (2단). F["passage"] = [{"label": "가"|"", "items": [문단 | {"h"|"c"|"li"|"fn": 글} | {"table": {...}}]}]"""
+    sub = F["title"] + (f' · {F["source"]}' if F.get("source") else "")
+    P = F["passage"]; multi = len(P) > 1
+    if multi:
+        labs = [f'({p["label"]})' for p in P]
+        rng = f"{labs[0]}와 {labs[1]}" if len(labs) == 2 else f"{labs[0]}~{labs[-1]}"
+        line = f"다음 {rng}를 읽고 정리해 보자."
+    else:
+        line = "다음 글을 읽고 정리해 보자."
+    q = [f'<section>{head(0, "지문 원문", sub, False)}<div class="two"><p class="qset">{line}</p>']
+    for p in P:
+        if multi: q.append(f'<p class="plabel">({p["label"]})</p>')
+        for it in p["items"]:
+            if isinstance(it, str): q.append(f'<p class="pp">{pinl(it)}</p>')
+            elif "h" in it: q.append(f'<p class="ph">{pinl(it["h"])}</p>')
+            elif "c" in it: q.append(f'<p class="pc">{pinl(it["c"])}</p>')
+            elif "li" in it: q.append(f'<p class="pli">{pinl(it["li"])}</p>')
+            elif "fn" in it: q.append(f'<p class="pfn">{pinl(it["fn"])}</p>')
+            elif "table" in it:
+                T = it["table"]
+                q.append('<table class="ptb"><tr>' + "".join(f"<th>{pinl(h)}</th>" for h in T["head"]) + "</tr>"
+                         + "".join("<tr>" + "".join(f"<td>{pinl(c)}</td>" for c in r) + "</tr>" for r in T["rows"]) + "</table>"
+                         + f'<p class="pcap">{pinl(T["cap"])}</p>')
+    q.append("</div></section>")
+    return "".join(q)
+
+def page_parts(F, answer):
+    """[지문(있으면), 구조도, OX] 순서의 section HTML 목록."""
+    a, b = _page(F, answer)
+    out = []
+    if F.get("passage"):
+        out.append(passage_html(F)); a = a.replace("<section>", '<section class="pb">', 1)
+    return out + [a, b]
+
 def page_html(F, answer):
+    return "".join(page_parts(F, answer))
+
+def _page(F, answer):
     cx = Ctx(answer)
     sub = F["title"] + (f' · {F["source"]}' if F.get("source") else "")
     dg = "".join(node(n, cx) for n in F["diagram"])
@@ -1164,9 +1249,18 @@ def page_html(F, answer):
     b = (f'<section class="pb">{head(2, "고난도 OX 20", sub, answer)}'
          '<p class="finst">개념의 범주·조건·시점·주체가 조금이라도 어긋나면 X. 아래 빈칸에 판단 근거를 쓰세요.</p>'
          f'<table class="fox">{"".join(rows)}</table></section>')
-    return a + b
+    return a, b
 
 FCSS = f'''
+.ph{{font-family:"Lab";font-weight:700;margin:2.5mm 0 1mm;}}
+.pc{{font-family:"Lab";font-weight:700;text-align:center;margin:1mm 0 2.5mm;word-break:keep-all;}}
+.pli{{padding-left:1em;text-align:justify;}}
+.pfn{{font-size:8pt;line-height:1.5;margin-top:1.2mm;padding-left:.9em;text-indent:-.9em;}}
+.ptb{{width:100%;border-collapse:collapse;margin:2mm 0 .8mm;font-size:8.6pt;text-align:center;}}
+.ptb th,.ptb td{{border:.5pt solid #000;padding:.8mm;}}
+.ptb th{{font-family:"Lab";font-weight:400;background:#ebebeb;}}
+.pcap{{font-size:8pt;text-align:center;margin-bottom:2mm;}}
+
 .pb{{break-before:page;}}
 .stephead{{position:relative;}}
 .fsub{{position:absolute;right:0;bottom:2.2mm;font-family:"Lab";font-size:8.5pt;}}
@@ -1246,7 +1340,8 @@ def cmd_render(fj, wd):
     if err: print("검증 실패:", *err, sep="\n - "); sys.exit(1)
     S = load_sheet(wd); S.setup(wd)
     name = S.safe(F["title"])
-    q, a = page_html(F, False), page_html(F, True)
+    big = S.head_html({"no": "", "title": F["title"]})
+    q, a = (big_first(page_html(F, ans), big) for ans in (False, True))
     CS = S.css(q + a + "Final한눈에보는구조도고난도OX20정답0123456789") + FCSS
     outs = []
     with S.Renderer() as R:
@@ -1255,6 +1350,53 @@ def cmd_render(fj, wd):
             n = S.stamp([pf], out, f'{F["title"]} {t}'); outs.append((out, n))
     for out, n in outs: print("PDF", out, n, "쪽")
     print("빈칸", nb, "개 / OX", len(F["ox"]), "문항 (X", sum(o["ans"] == "X" for o in F["ox"]), "개)")
+
+def big_first(body, big):
+    """첫 section 맨 위에 큰 제목 띠를 넣는다."""
+    i = body.index(">", body.index("<section")) + 1
+    return body[:i] + big + body[i:]
+
+STEPNAMES = ["지문", "구조도", "OX 20"]
+def cmd_bind(wd, title, files):
+    """파이널 여러 개를 차례가 있는 문제 책·정답 책으로 엮는다. 지문마다 첫 쪽에 '01 제목' 큰 띠."""
+    S = load_sheet(wd)
+    sets = [json.load(open(f, encoding="utf-8")) for f in files]
+    for f, F in zip(files, sets):
+        err, _ = validate(F)
+        if err: print(f"검증 실패: {f}", *err, sep="\n - "); sys.exit(1)
+    S.setup(wd); NAME = S.safe(title)
+    heads = [{"no": f"{i:02d}", "title": F["title"]} for i, F in enumerate(sets, 1)]
+    def parts(F, h, answer):
+        ps = [p.replace('<section class="pb">', "<section>", 1) for p in page_parts(F, answer)]
+        ps[0] = big_first(ps[0], S.head_html(h))
+        return ps
+    P = {ans: [parts(F, h, ans) for F, h in zip(sets, heads)] for ans in (False, True)}
+    alltxt = "".join("".join(ps) for v in P.values() for ps in v)
+    CS = S.css(alltxt + title + "차례본책정답과해설구조도OX20Final한눈에보는고난도지문원문0123456789·") + FCSS
+    outs = []
+    with S.Renderer() as R:
+        for ans in (False, True):
+            pdfs = [[R.pdf(x, CS) for x in ps] for ps in P[ans]]
+            def entries(start):
+                out, p = [], start
+                for h, ps, F in zip(heads, pdfs, sets):
+                    names = STEPNAMES if F.get("passage") else STEPNAMES[1:]
+                    e = {"no": h["no"], "title": h["title"], "page": p, "steps": []}
+                    for nm, pf in zip(names, ps): e["steps"].append((nm, p)); p += S.npages(pf)
+                    out.append(e)
+                return out
+            kind = "answers" if ans else "body"
+            t = R.pdf(S.toc_html(title, entries(1), kind), CS); tn = S.npages(t)
+            ent = entries(1 + tn); t = R.pdf(S.toc_html(title, ent, kind), CS)
+            assert S.npages(t) == tn, "차례 쪽수가 바뀜"
+            suf = "정답" if ans else "문제"
+            out = os.path.join(S.WD, "out", f"{NAME}_{suf}.pdf")
+            n = S.stamp([t] + [x for pr in pdfs for x in pr], out, f"{title} {suf}")
+            outs.append((out, n, ent))
+    for out, n, ent in outs:
+        print("PDF", out, n, "쪽")
+        for e in ent: print("   ", e["no"], e["title"], e["page"], "쪽", " ".join(f"{x}:{y}" for x, y in e["steps"]))
+    if outs[0][1] != outs[1][1]: print("경고: 문제 책과 정답 책의 쪽수가 다름 → 넘치는 파이널의 상자를 줄일 것")
 
 def cmd_textdump(fj):
     F = json.load(open(fj, encoding="utf-8"))
@@ -1266,11 +1408,14 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if not a: print(open(__file__, encoding="utf-8").read(1400)); sys.exit(0)
     if a[0] == "render": cmd_render(a[1], a[2])
+    elif a[0] == "bind": cmd_bind(a[1], a[a.index("--title") + 1], [f for f in a[2:] if f.endswith(".json")])
     elif a[0] == "textdump": cmd_textdump(a[1])
     elif a[0] == "check":
-        e, nb = validate(json.load(open(a[1], encoding="utf-8")))
+        F = json.load(open(a[1], encoding="utf-8")); e, nb = validate(F)
         print("검증 실패:", *e, sep="\n - ") if e else print(f"검증 통과 (빈칸 {nb}개)")
-    else: sys.exit("명령: render | check | textdump")
+        print(trap_report(F))
+        if e: sys.exit(1)
+    else: sys.exit("명령: render | bind | check | textdump")
 ```
 
 ### fonts.py — 나눔명조·돋움 준비
@@ -1341,63 +1486,4 @@ try:
 except Exception: pass
 miss = [v for v in WANT.values() if not os.path.exists(os.path.join(out, v))]
 print("MISSING" if miss else "OK", miss)
-```
-
-### logo.png.b64 — 성공의 신화 로고(흑백 PNG, base64)
-<!-- file: logo.png.b64 -->
-```text
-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
 ```
