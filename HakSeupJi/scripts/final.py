@@ -14,6 +14,8 @@
 # passage: 지문 하나면 label ""; 여러 개면 "가", "나"… items의 원소는
 #   "문단 글"  |  {"h": "소제목"}  |  {"c": "가운데 제목"}  |  {"li": "목록 줄"}  |  {"fn": "* 각주"}
 #   |  {"table": {"cap": "표 제목", "head": [...], "rows": [[...]]}}
+# 문항의 <보기>는 지문 뒤에 따로 둔다: {"label": "보기 1", "bogi": true, "note": "22번 문항(선택)", "items": [...]}
+#   → 테두리 상자 안에 <보기 1>로 찍히고, "(가)와 (나)" 안내 문장에는 세지 않는다.
 # 노드
 #   {"type":"section","title":"1문단 · …","items":[노드…]}         제목 띠가 있는 묶음(세로로 쌓음)
 #   {"type":"box","title":"(선택)","body":["줄", "- 점 목록"],"shape":"rect|round|pill|dashed|bold|gray|plain","w":1}
@@ -204,16 +206,19 @@ def pinl(t):
 def passage_html(F):
     """지문 원문 쪽 (2단). F["passage"] = [{"label": "가"|"", "items": [문단 | {"h"|"c"|"li"|"fn": 글} | {"table": {...}}]}]"""
     sub = F["title"] + (f' · {F["source"]}' if F.get("source") else "")
-    P = F["passage"]; multi = len(P) > 1
+    P = F["passage"]; main = [p for p in P if not p.get("bogi")]; multi = len(main) > 1
     if multi:
-        labs = [f'({p["label"]})' for p in P]
+        labs = [f'({p["label"]})' for p in main]
         rng = f"{labs[0]}와 {labs[1]}" if len(labs) == 2 else f"{labs[0]}~{labs[-1]}"
         line = f"다음 {rng}를 읽고 정리해 보자."
     else:
         line = "다음 글을 읽고 정리해 보자."
     q = [f'<section>{head(0, "지문 원문", sub, False)}<div class="two"><p class="qset">{line}</p>']
     for p in P:
-        if multi: q.append(f'<p class="plabel">({p["label"]})</p>')
+        if p.get("bogi"):
+            nt = f' <span class="pbn">{pinl(p["note"])}</span>' if p.get("note") else ""
+            q.append(f'<div class="pbogi"><p class="pbh">&lt;{pinl(p["label"] or "보기")}&gt;{nt}</p>')
+        elif multi: q.append(f'<p class="plabel">({p["label"]})</p>')
         for it in p["items"]:
             if isinstance(it, str): q.append(f'<p class="pp">{pinl(it)}</p>')
             elif "h" in it: q.append(f'<p class="ph">{pinl(it["h"])}</p>')
@@ -225,6 +230,7 @@ def passage_html(F):
                 q.append('<table class="ptb"><tr>' + "".join(f"<th>{pinl(h)}</th>" for h in T["head"]) + "</tr>"
                          + "".join("<tr>" + "".join(f"<td>{pinl(c)}</td>" for c in r) + "</tr>" for r in T["rows"]) + "</table>"
                          + f'<p class="pcap">{pinl(T["cap"])}</p>')
+        if p.get("bogi"): q.append("</div>")
     q.append("</div></section>")
     return "".join(q)
 
@@ -262,6 +268,9 @@ def _page(F, answer):
 
 FCSS = f'''
 .ph{{font-family:"Lab";font-weight:700;margin:2.5mm 0 1mm;}}
+.pbogi{{border:.6pt solid #000;padding:2mm 2.6mm 1.6mm;margin:3.5mm 0 1mm;break-inside:avoid;}}
+.pbh{{font-family:"Lab";font-weight:700;text-align:center;margin:0 0 1.4mm;}}
+.pbn{{font-weight:400;font-size:8pt;}}
 .pc{{font-family:"Lab";font-weight:700;text-align:center;margin:1mm 0 2.5mm;word-break:keep-all;}}
 .pli{{padding-left:1em;text-align:justify;}}
 .pfn{{font-size:8pt;line-height:1.5;margin-top:1.2mm;padding-left:.9em;text-indent:-.9em;}}
