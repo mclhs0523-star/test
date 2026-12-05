@@ -37,13 +37,25 @@ body = "\n".join(q)
 Q = C["questions"]
 qg = "<tr>" + "".join(f"<th>{i}</th>" for i in range(1, N + 1)) + "</tr><tr>" + "".join(f"<td>{CIRC[x['ans']-1]}</td>" for x in Q) + "</tr>"
 ex = "".join(f'<div class="ex"><p class="exh"><span class="qn">{n}.</span>정답 {CIRC[x["ans"]-1]} <span class="tg">{html.escape(x["trap"])}</span></p>' + "".join(f"<p>{inl(e)}</p>" for e in x["exp"]) + "</div>" for n, x in enumerate(Q, 1))
-ans = f'<section>{head}<div class="anshead"><h2>정답과 해설</h2></div><table class="qg">{qg}</table><div class="two" style="margin-top:5mm">{ex}</div></section>'
+nt = ""
+if C.get("notes"):
+    G = [f'<div class="ng"><p class="ngh">{html.escape(g["h"])}</p>' + "".join(f'<p class="ni">{inl(t)}</p>' for t in g["items"]) + "</div>" for g in C["notes"]]
+    h = (len(G) + 1) // 2
+    nt = '<div class="ntb"><p class="nth">지문 속 숨은 디테일</p><div class="ngrid"><div>' + "".join(G[:h]) + "</div><div>" + "".join(G[h:]) + "</div></div></div>"
+ans = f'<section>{head}<div class="anshead"><h2>정답과 해설</h2></div><table class="qg">{qg}</table>{nt}<div class="two" style="margin-top:5mm">{ex}</div></section>'
 
 extra = '''.src{font-family:"Lab";font-size:8.6pt;margin:-4mm 0 5mm 1mm;}
 .pbox{border:.6pt solid #000;padding:2.4mm 2.6mm;}
 .ex p{margin-bottom:1mm;}
 .tg{font-weight:400;font-size:8.2pt;border:.5pt solid #000;padding:0 1.2mm;margin-left:1.5mm;}
 .bogi .dt{margin:1.2mm 0 1.6mm;}
+.ntb{border:.6pt solid #000;padding:2.4mm 3mm;margin-top:5mm;}
+.nth{font-weight:700;font-size:10pt;margin-bottom:1.6mm;}
+.ngrid{display:grid;grid-template-columns:1fr 1fr;column-gap:6mm;}
+.ng{margin-bottom:1.6mm;}
+.ngh{font-weight:700;font-size:8.8pt;margin-bottom:.6mm;}
+.ni{font-size:8.4pt;padding-left:2.6mm;text-indent:-2.6mm;margin-bottom:.5mm;}
+.ni::before{content:'· ';}
 '''
 CS = S.css(body + ans) + extra
 name = S.safe(C["title"])
