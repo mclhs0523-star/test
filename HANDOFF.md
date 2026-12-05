@@ -50,7 +50,7 @@
 | `#scene` | 배경 `<img id="bgi" src="assets/bg/hall.webp">`(챕터마다 CSS filter로 색조) + 위아래 그라데이션 + 불씨 |
 | 데이터 | `C`(카드), `KW`(특수 속성), `HEROES`, `RL`(유물), `FOES`(적), `CHAPTERS`, `MAP_E`, `NODE` |
 | **순수 로직** (DOM 접근 없음) | `newRun(hero)` `genMap` `avail` `enterNode` `startFight` `draw` `newSet` `atkBonus` `evalPlay` `planAI` `takeHit` `resolve` `step` `endFight` `rewardCards` `pickReward` `nextChapter` `restHeal` `upgrade` `openChest` |
-| 렌더 | `sprite(k)`(캐릭터 그림), `ART`(직접 그린 SVG 아이콘), `icon()`, `cardHTML`, `dL`(긴 설명), `hudHTML`, `render*`, `mapHTML`, `screenHTML`(타이틀/캐릭터 선택/지도/보상/챕터/휴식/강화/보물/엔딩), `renderModal`(덱·규칙) |
+| 렌더 | `sprite(k)`(캐릭터 그림), `icon()`(카드 그림), `relicIcon()`, `cardHTML`, `dL`(긴 설명), `hudHTML`, `render*`, `mapHTML`, `screenHTML`(타이틀/캐릭터 선택/지도/보상/챕터/휴식/강화/보물/엔딩), `renderModal`(덱·규칙) |
 | 연출 | `fly` `away` `floatAt` `slash` `hurt` `shieldPop` `shake` `banner` `lunge` `flipTo` `flipText` `pulseStat` `dealAnim` — 전부 Web Animations API |
 | 흐름 | `play()` : step()으로 상태를 한 번에 확정 → `resolve`가 만든 이벤트 배열(`ev`, 각 이벤트에 HP/방어/상태 스냅샷 `s2`)을 `fx()`로 순서대로 재생 |
 | 입력 | document 클릭 위임(`data-act`, `data-n`, `data-c`), 키보드(1~5, Q~Y, Enter) |
@@ -60,7 +60,7 @@
 
 ### 카드·캐릭터·적 추가하는 법
 - **카드**: `C`에 `{n,a,d,x,art,hf,r,u}` 추가. `x`의 키는 `KW`에 있는 것만. 새 속성이 필요하면 `KW`에 설명을 넣고 `resolve`(효과)·`evalPlay`(AI 가치)·`atkBonus`(공격 보너스면)에 같이 넣을 것. 캐릭터 `pool`/`deck`에 id를 넣어야 나옴.
-- **그림**: `art`가 `assets/cards/`에 있는 키면 칠한 그림, 아니면 `ART`(SVG). `hf`는 CSS filter로 같은 그림 색을 바꿔 재활용.
+- **그림**: `art`는 `assets/cards/키.webp`. `hf`는 CSS filter로 같은 그림 색을 바꿔 재활용.
 - **캐릭터**: `HEROES`에 추가 + `CH`에 그림 크기. 그림은 오른쪽을 보게.
 - **적**: `FOES`에 추가(`k` 그림 키, `fil` 색 필터로 기존 그림 재활용 가능, `small` 작게) → `CHAPTERS[].foes/elite/boss`에 id.
 
@@ -79,18 +79,17 @@ node tools/duel.js 300 guard,lord # 시작 덱으로 적마다 1:1 전투 → �
 
 ## 5. 아트 현황
 
-- **GPT 그림 (완료)**: 원본은 ChatGPT 공유 링크의 PNG 4장 → `assets/sheets/`.
-  - 캐릭터 7종 `assets/chars/*.webp` (기사·경비병·도적·점술사·골렘·철갑 기사·암호 군주). `tools/cut_sheet.py`로 흰 배경 제거.
-  - 카드 그림 12개 `assets/cards/`, 유물 6개 `assets/relics/`, 지도 노드 5개 `assets/nodes/`, 배경 4장 `assets/bg/`(hall·castle·parchment·campfire). `tools/cut_icons.py`로 자름(투명 PNG라 격자 크롭만).
-- **직접 그린 임시 그림 (교체 대상)**:
-  - 캐릭터 5종 `assets/chars/*.svg`: 도박사·위조범·역병 의사(플레이어), 해골 병사·가고일(적). 같은 이름 webp를 만들고 `CH`의 확장자 항목만 지우면 교체됨.
-  - 카드 아이콘 16개·유물 4개: `ART` 객체 안 SVG (dagger, scalpel, cards, mask, chip, scroll, quill, mirror, flask, smoke, drop, skull, beak, cross, banner, claw / crest, whet, glass, herb). `assets/cards/키.webp`를 넣고 `ARTIMG`에 키를 추가하면 교체됨. 유물은 `RL[키].img=1`.
-  - GPT 프롬프트는 `docs/ASSETS.md` 아래쪽.
-- 같은 그림을 색만 바꿔 쓰는 적: 그림자 도적·해골 기사·수정 골렘·광신도·근위 기사·작은 가고일·흑기사(`FOES[*].fil`).
+모든 그림이 GPT 그림 (임시 그림 없음). 원본은 ChatGPT 공유 링크 2개의 PNG 6장 → `assets/sheets/`.
+- 캐릭터 12종 `assets/chars/*.webp`
+  - 시트 1(흰 배경, `tools/cut_sheet.py`): 기사·경비병·도적·점술사·골렘·철갑 기사·암호 군주
+  - 시트 5(투명, `tools/cut_icons.py`의 `chars()`): 도박사·위조범·역병 의사·해골 병사·가고일
+- 카드 그림 28개 `assets/cards/`(시트 3·6), 유물 10개 `assets/relics/`(시트 4·6), 지도 노드 5개 `assets/nodes/`, 배경 4장 `assets/bg/`(hall·castle·parchment·campfire). 모두 `tools/cut_icons.py`로 자름(투명 PNG라 격자 크롭 + 옆 칸 티끌 제거).
+- 새 그림 추가: 시트를 `assets/sheets/`에 넣고 `cut_icons.py`에 `grid()`/`chars()` 한 줄 추가 → 캐릭터는 `CH`에 잘린 크기(스크립트가 출력) 기입.
+- 같은 그림을 색만 바꿔 쓰는 적: 그림자 도적·해골 기사·수정 골렘·광신도·근위 기사·작은 가고일·흑기사(`FOES[*].fil`). 카드도 `hf`로 색만 바꿔 재활용.
 
 ## 6. 다음 작업 (우선순위)
 
-1. 임시 SVG 그림을 GPT 그림으로 교체 (위 5번).
+1. 색만 바꿔 쓰는 적·카드에 전용 그림 (위 5번).
 2. 효과음/BGM (WebAudio, 사용자 첫 클릭 후 재생).
 3. 파일 분리 리팩터링 (권장: Vite + TS, `logic.ts` / `render.ts` / `fx.ts` / `data.ts`). 로직은 이미 순수 함수라 분리 쉬움.
 4. 콘텐츠: 이벤트(?) 방, 상점, 포션, 캐릭터별 해금.
@@ -100,7 +99,7 @@ node tools/duel.js 300 guard,lord # 시작 덱으로 적마다 1:1 전투 → �
 ## 7. 알려진 사항
 
 - 폰트: 던파 연단된 칼날 Bold/Medium + 마루 부리(눈누, 상업 무료). `assets/fonts/`에 서브셋 woff2로 동봉 — 오프라인·`file://`에서도 동작. 서브셋 밖 글자는 시스템 고딕으로 대체되므로, 희귀 글자·기호를 새로 쓰면 `assets/fonts/README.md` 방법으로 다시 서브셋(예: 수학 기호 `−` 대신 `-`를 씀).
-- 폰트를 바꿀 땐 `:root`의 `--fd`/`--fu`/`--ft`만 바꾸면 됨. SVG `<text>`(카드 그림 `cards`)는 `font-family="NdDisplay,…"`를 직접 씀.
+- 폰트를 바꿀 땐 `:root`의 `--fd`/`--fu`/`--ft`만 바꾸면 됨.
 - 카드 설명 최소 글자 크기 11px — 폰에선 하단 `#tip` 줄이 전체 설명을 보여줌. 손패가 5장 이상이면 부채꼴 간격·각도를 줄임(`renderHand`).
 - 지도 노드·공개 버튼·적 의도는 펄스 애니메이션 때문에 Playwright 클릭 시 `force:true` 필요. 겹친 손패 카드는 왼쪽 부분을 클릭.
 - 화면 확인용으로 특정 상태를 띄우려면 `window.claude={hot:{data:상태}}`를 로드 전에 주입하면 그 상태로 시작함(`__SIM` 로직으로 상태를 만들어 JSON으로 넘기면 편함).

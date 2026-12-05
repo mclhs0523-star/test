@@ -4,7 +4,7 @@
 
 - 게임 본체: `index.html` (단일 파일, 빌드 없음)
 - 밸런스 시뮬레이터: `node tools/sim.js [판수] [캐릭터]`, 적 수치 진단: `node tools/duel.js [판수] [적,적]`
-- 아트 현황·교체 방법·GPT 프롬프트: `docs/ASSETS.md` (GPT 그림은 `assets/chars|cards|relics|nodes|bg`, 직접 그린 임시 그림은 `assets/chars/*.svg`와 `index.html`의 `ART`)
+- 아트 현황·추가 방법·GPT 프롬프트 양식: `docs/ASSETS.md` (그림은 전부 GPT 그림, `assets/chars|cards|relics|nodes|bg`)
 - 스크린샷: `docs/screenshots/`
 - 폰트: `assets/fonts/` (라이선스·서브셋 방법은 그 폴더 README). 폰트 지정은 CSS 변수 `--fd`(제목·숫자) `--fu`(UI) `--ft`(설명문)로만 — `font-family`에 폰트 이름을 직접 쓰지 말 것
 - GPT 아트 원본 시트: `assets/sheets/` (자르기 전). 자르는 스크립트: `tools/cut_sheet.py`(흰 배경 캐릭터), `tools/cut_icons.py`(투명 아이콘·배경)

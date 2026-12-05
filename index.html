@@ -410,12 +410,12 @@ const HEROES={
 
 /* ===== 유물 ===== img: assets/relics/*.webp, 없으면 ic(SVG) */
 const RL={
-  lens:{n:'해독가의 렌즈',d:'세트 첫 턴마다 적의 행동을 미리 봅니다.',img:1},
-  abacus:{n:'주판',d:'내 공격 피해 +1.',img:1},
-  coin:{n:'행운의 동전',d:'전투마다 처음 받는 공격 피해를 무효로 합니다.',img:1},
-  thorns:{n:'가시 반지',d:'숫자 대결에서 지면 적에게 2 피해.',img:1},
-  chalice:{n:'피의 잔',d:'전투에서 이기면 체력 6 회복.',img:1},
-  seven:{n:'행운의 7',d:'숫자 7로 이겨서 공격하면 피해 +5.',img:1},
+  lens:{n:'해독가의 렌즈',d:'세트 첫 턴마다 적의 행동을 미리 봅니다.'},
+  abacus:{n:'주판',d:'내 공격 피해 +1.'},
+  coin:{n:'행운의 동전',d:'전투마다 처음 받는 공격 피해를 무효로 합니다.'},
+  thorns:{n:'가시 반지',d:'숫자 대결에서 지면 적에게 2 피해.'},
+  chalice:{n:'피의 잔',d:'전투에서 이기면 체력 6 회복.'},
+  seven:{n:'행운의 7',d:'숫자 7로 이겨서 공격하면 피해 +5.'},
   crest:{n:'기사의 문장',d:'세트가 시작될 때마다 방어 4.'},
   whet:{n:'숫돌',d:'전투 시작 시 힘 +1.'},
   glass:{n:'모래시계',d:'세트 마지막(5번째) 턴에 내 숫자 +2.'},
@@ -579,39 +579,15 @@ if(W.__SIM)W.__G={fight:startFight,get S(){return S},newRun,avail,enterNode,step
 
 /* ===== 렌더 ===== */
 const HEART='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35L6 21Q0 13 7 7Q14 2 20 10Q26 2 33 7Q40 13 34 21Z" fill="currentColor"/></svg>';
-/* 캐릭터 그림: assets/chars/. [원본 가로, 세로, 확장자]. 모두 같은 배율 CHK로 그려 키 차이를 유지, 발끝 = y 115.
-   webp는 GPT 시트에서 잘라낸 것, svg는 직접 그린 것(GPT 그림이 생기면 같은 이름 webp로 바꾸고 확장자만 고치면 됨) */
+/* 캐릭터 그림: assets/chars/*.webp (GPT 시트에서 잘라냄). [원본 가로, 세로]. 모두 같은 배율 CHK로 그려 키 차이를 유지, 발끝 = y 115.
+   발끝 = 그림 하단 */
 const CH={hero:[389,427],guard:[294,462],rogue:[338,367],seer:[325,394],golem:[320,419],knight:[413,450],lord:[446,506],
-  gambler:[360,430,'svg'],forger:[360,430,'svg'],plague:[380,440,'svg'],skel:[320,420,'svg'],garg:[460,440,'svg']},CHK=.235;
+  gambler:[386,460],forger:[428,456],plague:[377,450],skel:[359,437],garg:[447,458]},CHK=.235;
 function sprite(k,small){const c=CH[k],q=CHK*(small?.85:1),w=c[0]*q,h=c[1]*q;
-  return `<ellipse cx="50" cy="116" rx="30" ry="5" fill="#000" opacity=".5"/><g class="idle"><image href="assets/chars/${k}.${c[2]||'webp'}" x="${(50-w/2).toFixed(1)}" y="${(115-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/></g>`;}
-/* 카드 그림: 칠한 그림(assets/cards/*.webp) 또는 직접 그린 SVG(ART) */
-const ARTIMG=new Set(['sword','hammer','shield','counter','swap','eye','fang','wall','dice','boot','armor','chest']);
-const OL='stroke="#1d1424" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
-const ART={
-  dagger:`<g ${OL}><path d="M35 4L33.5 11L17.5 27L13 22.5L29 6.5Z" fill="#e3e8f0"/><path d="M35 4L33.5 11L17.5 27L15.5 25Z" fill="#9aa5b6" stroke="none"/><path d="M9 19L21 31L19 33.5L6.5 21Z" fill="#d9ad4f"/><path d="M12.5 26L6 32.5L7.5 34L14 27.5Z" fill="#5b3a28"/><circle cx="5.6" cy="34.4" r="2.6" fill="#d9ad4f"/></g>`,
-  scalpel:`<g ${OL}><path d="M36 5Q34 13 24 18L20 14Q27 6 36 5Z" fill="#e8eef6"/><path d="M36 5Q34 13 24 18L22 16Z" fill="#a3afc0" stroke="none"/><path d="M21 13L25 17L9 34Q6 36 5 35Q4 34 6 31Z" fill="#7d8796"/><path d="M14 23L17 26M11 26L14 29" stroke="#4a5160"/></g>`,
-  cards:`<g ${OL}><rect x="5" y="9" width="17" height="24" rx="2.5" fill="#efe6d4" transform="rotate(-16 13 21)"/><rect x="12" y="6" width="17" height="24" rx="2.5" fill="#f7f0e2"/><rect x="19" y="9" width="17" height="24" rx="2.5" fill="#fffaf0" transform="rotate(14 27 21)"/></g><g transform="rotate(14 27 21)"><path d="M27 15L31 21L27 27L23 21Z" fill="#c4322a"/><text x="21.5" y="14.5" font-size="5.5" font-family="NdDisplay,sans-serif" fill="#c4322a">7</text></g><path d="M20.5 13Q18 10 16.5 12.5Q15 15 20.5 19Q26 15 24.5 12.5Q23 10 20.5 13Z" fill="#1d1424" opacity=".85"/>`,
-  mask:`<g ${OL}><path d="M3 15Q12 9 20 15Q28 9 37 15Q38 25 31 27Q25 28 20 23Q15 28 9 27Q2 25 3 15Z" fill="#6b3fa0"/><path d="M20 15Q28 9 37 15Q38 25 31 27Q25 28 20 23Z" fill="#4a2a72" stroke="none"/><path d="M8 18Q11 15 15 18Q12 21 8 18ZM25 18Q29 15 32 18Q28 21 25 18Z" fill="#120b18"/></g><path d="M5 15Q12 10.5 19 15" stroke="#e8c66a" stroke-width="1.4" fill="none"/><circle cx="20" cy="15" r="1.6" fill="#e8c66a"/>`,
-  chip:`<g ${OL}><ellipse cx="20" cy="26" rx="15" ry="7" fill="#7a1f1a"/><path d="M5 22V26A15 7 0 0 0 35 26V22Z" fill="#8f2a22"/><ellipse cx="20" cy="22" rx="15" ry="7" fill="#c63a2e"/><ellipse cx="20" cy="15" rx="15" ry="7" fill="#7a1f1a"/><path d="M5 11V15A15 7 0 0 0 35 15V11Z" fill="#a8302a"/><ellipse cx="20" cy="11" rx="15" ry="7" fill="#d84a3a"/></g><ellipse cx="20" cy="11" rx="8" ry="3.6" fill="none" stroke="#f3e9d2" stroke-width="1.6" stroke-dasharray="3 2.4"/><path d="M8 13L11 14M32 13L29 14M20 4.5V6.5" stroke="#f3e9d2" stroke-width="2"/>`,
-  scroll:`<g ${OL}><path d="M9 6H31Q34 6 34 9V31Q34 35 30 35H10Q6 35 6 31V9Q6 6 9 6Z" fill="#ead9b0"/><path d="M27 6H31Q34 6 34 9V31Q34 35 30 35H27Z" fill="#cdb682" stroke="none"/><path d="M6 9Q6 4 10 4H31Q27 4 27 9" fill="#f6ead0"/></g><path d="M11 13H27M11 17.5H27M11 22H21" stroke="#8a6a44" stroke-width="1.6" stroke-linecap="round"/><g ${OL}><circle cx="25" cy="28" r="5.2" fill="#b8362c"/></g><path d="M23 27L25 29.5L27.5 26" stroke="#ffb0a8" stroke-width="1.3" fill="none"/>`,
-  quill:`<g ${OL}><path d="M36 3Q22 6 14 20L18 23Q30 14 36 3Z" fill="#f3efe6"/><path d="M36 3Q30 14 18 23L16 21.5Z" fill="#c9c2b4" stroke="none"/><path d="M14 20L18 23L9 33L7 32Z" fill="#3a2e44"/></g><path d="M22 14L19 11M26 11L23 8.5M18 18L15 15" stroke="#9e9584" stroke-width="1.2"/><path d="M7.5 33Q6 36 7 38Q9 39 9.5 36.5Z" fill="#2a1f5a" stroke="#1d1424" stroke-width="1"/><circle cx="10" cy="37" r="1.3" fill="#3b2f8a"/>`,
-  mirror:`<g ${OL}><path d="M17 27L13 37L18 38L21 28Z" fill="#7a5a3a"/><ellipse cx="22" cy="15" rx="12" ry="13" fill="#d9ad4f"/><ellipse cx="22" cy="15" rx="9" ry="10" fill="#8fb8e6"/></g><path d="M16 12Q19 7 24 8M15.5 16Q15.5 14.5 16.5 13.2" stroke="#e8f4ff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M26 18Q29 15 28 11" stroke="#5d84b6" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
-  flask:`<g ${OL}><path d="M15 4H25V8H23V14Q34 19 33 28Q32 36 20 36Q8 36 7 28Q6 19 17 14V8H15Z" fill="#d8e6ee" fill-opacity=".55"/><path d="M8.2 25Q14 22 20 25Q26 28 31.8 25Q33 33 20 34.5Q7 33 8.2 25Z" fill="#7fd04a"/><rect x="15" y="2" width="10" height="5" rx="1.5" fill="#8a5a3a"/></g><circle cx="16" cy="29" r="1.8" fill="#d6ff9e"/><circle cx="23" cy="27" r="1.2" fill="#d6ff9e"/><circle cx="20" cy="31" r="1" fill="#d6ff9e"/><path d="M12 20Q14 17 17 16" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>`,
-  smoke:`<g ${OL}><path d="M8 30Q2 30 3 24Q4 19 9 20Q9 13 16 13Q20 6 27 10Q34 9 34 16Q39 18 37 24Q36 30 30 30Z" fill="#8a7fa6"/><path d="M30 30Q36 30 37 24Q39 18 34 16Q34 22 28 24Q26 29 18 28Q12 30 8 30Z" fill="#665c80" stroke="none"/></g><path d="M12 22Q14 18 18 19M21 15Q24 12 27 14" stroke="#c9c0e0" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M12 35Q16 33 20 35Q24 37 28 35" stroke="#8a7fa6" stroke-width="2" fill="none" stroke-linecap="round"/>`,
-  drop:`<g ${OL}><path d="M20 3Q31 18 31 25Q31 36 20 36Q9 36 9 25Q9 18 20 3Z" fill="#c4322a"/><path d="M20 36Q31 36 31 25Q31 19 25 11Q28 22 24 28Q21 33 13 33Q16 36 20 36Z" fill="#8a1d18" stroke="none"/></g><path d="M14 24Q14 19 17 15" stroke="#ff9c90" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
-  skull:`<g ${OL}><path d="M20 4Q34 4 34 17Q34 23 30 26V31H10V26Q6 23 6 17Q6 4 20 4Z" fill="#ece4cf"/><path d="M27 6Q34 9 34 17Q34 23 30 26V31H25V26Q31 21 27 6Z" fill="#c3b896" stroke="none"/><path d="M10 17Q10 13 15 14Q18 15 17 19Q15 22 12 21Q10 20 10 17ZM30 17Q30 13 25 14Q22 15 23 19Q25 22 28 21Q30 20 30 17Z" fill="#1d1424"/><path d="M20 21L18 25H22Z" fill="#1d1424"/><path d="M10 31H30V35H10Z" fill="#ece4cf"/></g><path d="M15 31V35M20 31V35M25 31V35" stroke="#1d1424" stroke-width="1.4"/><circle cx="14" cy="17.5" r="1.4" fill="#9cff7a"/><circle cx="26" cy="17.5" r="1.4" fill="#9cff7a"/>`,
-  beak:`<g ${OL}><path d="M6 14Q8 5 18 5Q26 6 27 14L38 31Q30 30 24 24Q20 27 13 26Q5 24 6 14Z" fill="#e8dfc8"/><path d="M24 24Q30 30 38 31L27 14Q27 20 24 24Z" fill="#b9ac8c" stroke="none"/><circle cx="15" cy="14" r="5.2" fill="#a8742e"/><circle cx="15" cy="14" r="3.4" fill="#7dff6a"/></g><circle cx="13.8" cy="12.8" r="1.2" fill="#eaffd8"/><path d="M4 9Q16 -1 30 8" stroke="#2a2230" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
-  cross:`<circle cx="20" cy="18" r="15" fill="#ffe7a0" opacity=".28"/><g ${OL}><path d="M16.5 3H23.5V12H32V19H23.5V37H16.5V19H8V12H16.5Z" fill="#e8c66a"/><path d="M20 3H23.5V12H32V19H23.5V37H20Z" fill="#b8902e" stroke="none"/></g><circle cx="20" cy="15.5" r="2.6" fill="#c4322a" stroke="#1d1424" stroke-width="1.2"/>`,
-  banner:`<g ${OL}><rect x="7" y="3" width="3.6" height="34" rx="1.5" fill="#7a5a3a"/><path d="M10.6 6H34L29 14L34 22H10.6Z" fill="#c4322a"/><path d="M10.6 15H31.5L34 22H10.6Z" fill="#8f241e" stroke="none"/><circle cx="8.8" cy="3.5" r="2.6" fill="#e8c66a"/></g><path d="M18 9.5L20 13L23 10.5L22 15H17Z" fill="#e8c66a" stroke="#1d1424" stroke-width="1"/>`,
-  claw:`<g ${OL}><path d="M8 6Q20 14 22 34Q19 22 5 9Z" fill="#f3e9d2"/><path d="M16 4Q28 14 29 34Q25 21 13 7Z" fill="#f3e9d2"/><path d="M25 4Q35 13 36 30Q32 19 22 7Z" fill="#f3e9d2"/></g><path d="M9 9Q17 15 20 28M17 7Q25 15 27 28M26 7Q32 14 34 25" stroke="#c4322a" stroke-width="1.4" fill="none" opacity=".8"/>`,
-  crest:`<g ${OL}><path d="M20 3L35 8L33 24Q29 33 20 37Q11 33 7 24L5 8Z" fill="#b8362c"/><path d="M20 3L35 8L33 24Q29 33 20 37Z" fill="#8f241e" stroke="none"/></g><path d="M8 13L20 22L32 13" stroke="#e8c66a" stroke-width="3.6" fill="none" stroke-linejoin="round"/><path d="M20 26L21.6 29.4L25 29.6L22.3 31.8L23.2 35L20 33.1L16.8 35L17.7 31.8L15 29.6L18.4 29.4Z" fill="#e8c66a"/><path d="M20 3L35 8L33 24Q29 33 20 37Q11 33 7 24L5 8Z" fill="none" stroke="#1d1424" stroke-width="1.6"/>`,
-  whet:`<g ${OL}><path d="M4 24L22 14L36 21L18 31Z" fill="#9a9aa8"/><path d="M4 24L18 31V36L4 29Z" fill="#6b6b7a"/><path d="M18 31L36 21V26L18 36Z" fill="#55556a"/></g><path d="M10 23L24 16" stroke="#c9c9d6" stroke-width="1.6"/><path d="M28 5L30 11L36 10L31 14L33 19L28 15L23 18L25 13L21 9L27 10Z" fill="#ffe36b" stroke="#1d1424" stroke-width="1"/>`,
-  glass:`<g ${OL}><rect x="8" y="3" width="24" height="4" rx="1.5" fill="#d9ad4f"/><rect x="8" y="33" width="24" height="4" rx="1.5" fill="#d9ad4f"/><path d="M11 7H29Q29 16 21.5 20Q29 24 29 33H11Q11 24 18.5 20Q11 16 11 7Z" fill="#d8e6ee" fill-opacity=".5"/></g><path d="M13.5 11H26.5Q25 16 20 18.5Q15 16 13.5 11Z" fill="#e8c66a"/><path d="M20 21V26M13 32Q16 26 20 26Q24 26 27 32Z" fill="#e8c66a" stroke="#e8c66a" stroke-width="1"/>`,
-  herb:`<g ${OL}><path d="M10 18Q8 34 20 36Q32 34 30 18Q20 21 10 18Z" fill="#8a6a44"/><path d="M20 21Q32 20 30 18Q32 34 20 36Q27 30 20 21Z" fill="#6b4f30" stroke="none"/><path d="M10 18Q20 15 30 18" fill="none"/><path d="M20 17Q13 6 6 8Q8 16 20 17Z" fill="#6fbf4a"/><path d="M20 17Q26 3 35 5Q33 14 20 17Z" fill="#8fd16a"/><path d="M20 16V8" fill="none"/></g><path d="M11 23Q20 26 29 23" stroke="#e8c66a" stroke-width="1.6" fill="none"/>`
-};
-const icon=(k,hf)=>ARTIMG.has(k)?`<img src="assets/cards/${k}.webp" alt="" draggable="false"${hf?` style="filter:${hf}"`:''}>`:`<svg viewBox="0 0 40 40"${hf?` style="filter:${hf}"`:''}>${ART[k]}</svg>`;
-const relicIcon=r=>RL[r].img?`<img src="assets/relics/${r}.webp" alt="" draggable="false">`:`<svg viewBox="0 0 40 40">${ART[r]}</svg>`;
+  return `<ellipse cx="50" cy="116" rx="30" ry="5" fill="#000" opacity=".5"/><g class="idle"><image href="assets/chars/${k}.webp" x="${(50-w/2).toFixed(1)}" y="${(115-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/></g>`;}
+/* 카드 그림 assets/cards/*.webp, 유물 그림 assets/relics/*.webp (모두 GPT 시트에서 자름). hf는 같은 그림을 색만 바꿔 쓰는 CSS 필터 */
+const icon=(k,hf)=>`<img src="assets/cards/${k}.webp" alt="" draggable="false"${hf?` style="filter:${hf}"`:''}>`;
+const relicIcon=r=>`<img src="assets/relics/${r}.webp" alt="" draggable="false">`;
 const kwList=c=>Object.entries(c.x).map(([k,v])=>`<i class="kw ${KW[k].t}">${KW[k].s(v)}</i>`).join('')||'<i class="kw no">기본</i>';
 function cardHTML(id){const c=card(id),f=c.x.forge;
   return `<div class="card ${role(c)}${c.up?' up':''}"><span class="cn">${c.n}</span><span class="art">${icon(c.art,c.hf)}</span><span class="sa${c.a||f?'':' z'}" title="공격력">${f?'?':c.a}</span><span class="sd${c.d||f?'':' z'}" title="방어력">${f?'?':c.d}</span><span class="ds">${kwList(c)}</span></div>`;}
