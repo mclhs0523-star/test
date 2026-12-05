@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420">
+<!-- 해골 병사: 직접 그린 임시 그림 (왼쪽을 봄). GPT 그림이 생기면 skel.webp로 교체 -->
+<defs><filter id="g" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="5" result="t"/><feColorMatrix in="t" type="saturate" values="0" result="tg"/><feComponentTransfer in="tg" result="tc"><feFuncR type="linear" slope=".4" intercept=".7"/><feFuncG type="linear" slope=".4" intercept=".7"/><feFuncB type="linear" slope=".4" intercept=".7"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer><feBlend in="SourceGraphic" in2="tc" mode="multiply" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter></defs>
+<g filter="url(#g)">
+<g stroke="#1a1220" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- 둥근 방패 (뒷팔) -->
+  <circle cx="232" cy="214" r="54" fill="#6b4a32"/>
+  <path d="M232 160A54 54 0 0 1 286 214H232Z" fill="#553a26" stroke="none"/>
+  <circle cx="232" cy="214" r="54" fill="none" stroke="#7d8492" stroke-width="9"/>
+  <circle cx="232" cy="214" r="13" fill="#9aa1ad"/>
+  <path d="M190 190L212 200M250 236L270 248M222 250L218 266" stroke="#3d2a1c" stroke-width="3"/>
+  <!-- 뒷다리 -->
+  <path d="M186 258L196 332" stroke="#cfc6ae" stroke-width="13"/>
+  <path d="M196 336L200 404" stroke="#cfc6ae" stroke-width="11"/>
+  <circle cx="196" cy="334" r="9" fill="#cfc6ae"/>
+  <path d="M184 404Q182 416 196 416H222Q224 404 210 398Z" fill="#cfc6ae"/>
+  <!-- 골반·척추 -->
+  <path d="M146 246Q170 232 198 246L194 274Q170 266 150 274Z" fill="#e9e2cf"/>
+  <path d="M172 138V248" stroke="#e9e2cf" stroke-width="12"/>
+  <path d="M164 150H180M164 170H180M164 190H180M164 210H180M164 230H180" stroke="#1a1220" stroke-width="3"/>
+  <!-- 갈비뼈 -->
+  <path d="M172 152Q126 150 126 176Q128 198 172 196" fill="none" stroke="#e9e2cf" stroke-width="9"/>
+  <path d="M172 170Q132 172 134 196Q138 214 172 212" fill="none" stroke="#e9e2cf" stroke-width="8"/>
+  <path d="M172 188Q140 192 144 212Q148 226 172 226" fill="none" stroke="#e9e2cf" stroke-width="7"/>
+  <!-- 찢어진 천 -->
+  <path d="M150 140Q190 130 210 146L214 260L200 300L190 270L178 304L168 270L156 296L150 250Z" fill="#4a5a72"/>
+  <path d="M196 140Q208 150 214 260L200 300L198 260Z" fill="#36435a" stroke="none"/>
+  <path d="M150 250H214" stroke="#2a2433" stroke-width="10"/>
+  <!-- 앞다리 -->
+  <path d="M156 260L140 334" stroke="#e9e2cf" stroke-width="13"/>
+  <path d="M140 338L128 404" stroke="#e9e2cf" stroke-width="11"/>
+  <circle cx="140" cy="336" r="10" fill="#e9e2cf"/>
+  <path d="M96 404Q92 416 106 416H138Q142 404 128 398Z" fill="#e9e2cf"/>
+  <!-- 목·두개골 -->
+  <path d="M166 122V142" stroke="#e9e2cf" stroke-width="12"/>
+  <path d="M200 92Q202 50 160 46Q118 48 112 86Q108 100 116 112L112 124Q124 134 140 132L150 140H180Q198 126 200 92Z" fill="#e9e2cf"/>
+  <path d="M200 92Q202 50 170 46Q192 70 186 110Q182 128 166 138H180Q198 126 200 92Z" fill="#c3b896" stroke="none"/>
+  <path d="M118 112L112 124Q124 134 140 132L150 140" fill="none"/>
+  <path d="M116 118H150M126 112V126M136 114V130" stroke="#1a1220" stroke-width="3"/>
+  <path d="M124 80Q124 70 136 70Q148 72 148 84Q146 96 134 96Q124 94 124 80Z" fill="#1a1220"/>
+  <path d="M110 94L118 102L110 104Z" fill="#1a1220"/>
+  <!-- 녹슨 투구 -->
+  <path d="M112 66Q118 22 164 20Q206 22 210 68Z" fill="#6b6f78"/>
+  <path d="M164 20Q206 22 210 68H182Q186 36 164 20Z" fill="#4f525a" stroke="none"/>
+  <path d="M96 70Q160 56 224 70Q226 80 214 80Q160 70 104 80Q94 80 96 70Z" fill="#7d8492"/>
+  <!-- 앞팔 + 녹슨 칼 -->
+  <path d="M146 160L114 204" stroke="#e9e2cf" stroke-width="11"/>
+  <path d="M114 206L84 202" stroke="#e9e2cf" stroke-width="10"/>
+  <circle cx="114" cy="205" r="8" fill="#e9e2cf"/>
+  <path d="M74 186L26 74L36 70L86 182Z" fill="#a0a4ad"/>
+  <path d="M36 70L86 182L80 184L32 80Z" fill="#7a7e88" stroke="none"/>
+  <path d="M60 140L66 156L54 150ZM44 104L48 116L40 112Z" fill="#9a5a32" stroke="none"/>
+  <path d="M62 186L98 172" stroke="#5a3e2e" stroke-width="9"/>
+  <path d="M80 182L92 210" stroke="#3a2a22" stroke-width="8"/>
+  <circle cx="84" cy="198" r="9" fill="#e9e2cf"/>
+</g>
+<!-- 붉은 눈빛 -->
+<circle cx="135" cy="84" r="9" fill="#ff5a4a" opacity=".3"/>
+<circle cx="135" cy="84" r="4" fill="#ff7a6a"/>
+</g>
+</svg>

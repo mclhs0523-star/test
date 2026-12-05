@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 440">
+<!-- 가고일: 직접 그린 임시 그림 (왼쪽을 봄). GPT 그림이 생기면 garg.webp로 교체 -->
+<defs><filter id="g" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="5" result="t"/><feColorMatrix in="t" type="saturate" values="0" result="tg"/><feComponentTransfer in="tg" result="tc"><feFuncR type="linear" slope=".4" intercept=".7"/><feFuncG type="linear" slope=".4" intercept=".7"/><feFuncB type="linear" slope=".4" intercept=".7"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer><feBlend in="SourceGraphic" in2="tc" mode="multiply" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter></defs>
+<g filter="url(#g)">
+<g stroke="#1a1220" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- 뒷날개 -->
+  <path d="M262 170Q330 40 448 20Q420 70 430 110Q396 100 384 130Q356 120 346 156Q318 150 300 196Z" fill="#3b3650"/>
+  <path d="M262 170L448 20M300 160L430 110M310 182L384 130M300 196L346 156" stroke="#2a2640" stroke-width="5" fill="none"/>
+  <!-- 꼬리 -->
+  <path d="M330 380Q420 400 430 330Q436 290 408 286Q426 330 396 352Q360 368 320 352Z" fill="#6a6480"/>
+  <path d="M408 286L420 262L426 292Z" fill="#6a6480"/>
+  <!-- 뒷다리 -->
+  <path d="M290 300Q350 300 352 360Q352 404 320 414L270 414Q300 380 278 340Z" fill="#6a6480"/>
+  <path d="M262 414Q262 432 280 432H332Q336 416 318 410Z" fill="#57516a"/>
+  <path d="M268 432L262 438M290 432L286 438M312 432L310 438" stroke="#e8e0f0" stroke-width="5"/>
+  <!-- 등 가시 -->
+  <path d="M206 176L214 148L226 172ZM236 168L250 140L258 170ZM268 174L288 150L290 182ZM300 196L322 178L316 210ZM316 232L340 224L326 250Z" fill="#9a94ad"/>
+  <!-- 몸통 -->
+  <path d="M170 210Q200 160 270 170Q330 190 326 270Q320 340 260 360Q200 370 176 330Q150 280 170 210Z" fill="#7b7590"/>
+  <path d="M270 170Q330 190 326 270Q320 340 260 360Q300 300 290 240Q282 196 270 170Z" fill="#57516a" stroke="none"/>
+  <path d="M200 230Q218 220 236 232M196 268Q216 258 236 270M204 302Q222 294 238 306" stroke="#57516a" stroke-width="5" fill="none"/>
+  <path d="M250 200L262 230L254 252M292 280L306 300M196 196L210 214" stroke="#4a4560" stroke-width="3" fill="none"/>
+  <path d="M182 214Q206 196 240 204L236 236Q208 228 186 246Z" fill="#8a84a0"/>
+  <!-- 앞날개 -->
+  <path d="M240 176Q236 70 330 14Q318 70 340 92Q300 96 300 128Q268 124 266 160Z" fill="#4a4560"/>
+  <path d="M240 176L330 14M252 166L340 92M262 162L300 128" stroke="#2f2b44" stroke-width="5" fill="none"/>
+  <!-- 앞팔 (땅을 짚음) -->
+  <path d="M176 236Q130 270 132 340L128 400L160 402Q166 330 196 290Z" fill="#7b7590"/>
+  <path d="M110 400Q106 422 126 422H176Q180 404 162 396Z" fill="#6a6480"/>
+  <path d="M112 422L104 432M132 424L128 434M152 424L150 434" stroke="#e8e0f0" stroke-width="5"/>
+  <!-- 머리 -->
+  <path d="M190 150Q180 112 140 110Q100 112 82 140L58 150Q50 162 62 170L84 178Q100 204 140 208Q190 204 196 176Z" fill="#7b7590"/>
+  <path d="M190 150Q180 112 150 110Q178 140 168 176Q160 196 140 208Q190 204 196 176Z" fill="#57516a" stroke="none"/>
+  <!-- 뿔 -->
+  <path d="M150 116Q160 60 206 46Q176 76 176 122Z" fill="#c9c0da"/>
+  <path d="M120 112Q112 72 132 44Q138 84 140 112Z" fill="#c9c0da"/>
+  <!-- 입·송곳니 -->
+  <path d="M62 170L84 178Q104 188 126 184" fill="none"/>
+  <path d="M70 166L76 180L82 168M90 172L96 186L102 174" fill="#f3efe6" stroke-width="3"/>
+  <path d="M60 150L86 146" stroke="#1a1220" stroke-width="4"/>
+</g>
+<path d="M92 128Q114 112 140 124" stroke="#1a1220" stroke-width="6" fill="none" stroke-linecap="round"/>
+<!-- 빛나는 눈 -->
+<path d="M100 134Q114 124 128 132Q116 142 100 134Z" fill="#e0c8ff"/>
+<path d="M98 136Q114 120 132 130" stroke="#1a1220" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="114" cy="133" r="18" fill="#c79bff" opacity=".28"/>
+<circle cx="114" cy="133" r="4" fill="#fff"/>
+</g>
+</svg>
