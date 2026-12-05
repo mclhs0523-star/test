@@ -62,7 +62,8 @@ node tools/sim.js 5000       # 판 수 지정
 
 ## 5. 다음 작업 (우선순위)
 
-1. **아트 교체**: GPT로 뽑은 시트 4장이 `assets/sheets/`에 있음(아직 자르지 않음) → 칸별로 잘라 `docs/ASSETS.md` 파일명으로 `assets/`에 저장 → `sprite()`·`ART`·`RL.ic`·`NODE.ic`·배경 SVG를 `<img>`로 교체.
+1. **아트 교체** — 캐릭터 7종은 완료: `assets/chars/*.webp`, `sprite()` 맨 위 `CH`(원본 픽셀 크기)·`CHK`(공통 배율)로 SVG `<image>` 배치, 발끝 y=115. 원본은 `assets/sheets/sheet1_characters_alpha.png`(배경이 가짜 반투명 흰색이라 흰색 플러드필로 제거, 경비병은 좌우 반전). `CH`에 없는 적은 예전 SVG로 그려짐.
+   남은 것: 배경·카드 그림·유물·지도 아이콘. GPT로 뽑은 시트 4장이 `assets/sheets/`에 있음(아직 자르지 않음) → 칸별로 잘라 `docs/ASSETS.md` 파일명으로 `assets/`에 저장 → `sprite()`·`ART`·`RL.ic`·`NODE.ic`·배경 SVG를 `<img>`로 교체.
    - 시트 상태: 캐릭터·아이콘 시트는 **흰 배경**(투명 아님) → 배경 제거 필요. 배경 시트는 2×2 가로형(약 3:2)이라 계획한 9:16 세로 배경과 비율이 다름(cover 크롭으로 처리하거나 재생성). `chest_open`은 없음. 유물 시트 가운뎃줄 3번째 칸은 비어 있고 교차 검(node_fight)이 가운뎃줄 4번째 칸에 있음.
    - 캐릭터 비율 100:120, 기사는 오른쪽, 적은 왼쪽을 봄. 발끝이 이미지 하단에 오도록.
    - 단일 파일 유지가 필요하면 base64로 인라인, 아니면 `assets/` 상대경로.
