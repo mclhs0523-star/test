@@ -269,6 +269,11 @@ button.pickc:hover .card{transform:translateY(-6px)}
 .pimg{position:relative;width:100%;flex:1;min-height:38vh;overflow:hidden}
 .pimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pimg::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b081000 55%,#0b0810)}
+.pimg .pbg{display:none}
+@media (max-aspect-ratio:1/1){ /* 세로 화면: 16:9 장면을 잘리지 않게 통째로, 빈 곳은 같은 그림을 흐리게 */
+  .pimg .pbg{display:block;filter:blur(16px) brightness(.4) saturate(.8);transform:scale(1.2)}
+  .pimg .pfg{object-fit:contain}
+  .pimg::after{background:linear-gradient(#0b081000 80%,#0b0810)}}
 .ptxt{width:min(100%,620px);padding:4px 24px max(28px,4vh);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .ptxt p{margin:0;min-height:5.4em;font-family:var(--ft);font-size:clamp(17px,2.2vh,21px);line-height:1.75;color:var(--ink);text-wrap:pretty}
 .pdots{display:flex;gap:8px}.pdots i{width:22px;height:4px;background:#ffffff30}.pdots i.on{background:var(--gold)}
@@ -508,7 +513,7 @@ const RL={
 
 /* ===== 적 ===== k: 그림 키, fil: 그림 색 필터(같은 그림 재활용), sb: 세트마다 방어, atk: 공격 보정, skill: AI 실력(0~1) */
 const FOES={
-  drill:{name:'훈련 교관',k:'guard',fil:'sepia(.7) saturate(.7) brightness(1.05)',hp:15,deck:['e_drill','e_drill','e_heavy','e_guard'],skill:0,atk:0,sb:0,trait:'연습 상대'},
+  drill:{name:'훈련 교관',k:'drill',hp:15,deck:['e_drill','e_drill','e_heavy','e_guard'],skill:0,atk:0,sb:0,trait:'연습 상대'},
   guard:{name:'수습 경비병',k:'guard',hp:20,deck:['e_slash','e_slash','e_slash','e_heavy','e_guard','e_guard','e_guard','e_ctr'],skill:.25,atk:0,sb:0,trait:''},
   skel:{name:'해골 병사',k:'skel',hp:19,deck:['e_slash','e_slash','e_slash','e_bone','e_bone','e_bone','e_heavy','e_rev'],skill:.3,atk:0,sb:0,trait:''},
   rogue:{name:'쌍검 도적',k:'rogue',hp:21,deck:['e_slash','e_slash','e_heavy','e_heavy','e_allin','e_rush','e_guard','e_guard','e_rev'],skill:.35,atk:1,sb:0,trait:'공격 +1'},
@@ -556,6 +561,7 @@ const BOSS_LINE={knight:'숫자를 돌려 달라고? 내 갑옷에 새긴 훈장
   lord:'내 탑을 짭이라 비웃던 놈들이 많았지. 하지만 진짜와 가짜를 가르는 건 결국 숫자다. 그리고 숫자는 전부 내 손에 있다.'};
 
 /* ===== 튜토리얼 ===== 교관의 숫자·카드와 내 패를 고정한 연습 전투. need: next(버튼) / {n:숫자} / {c:카드 id} / go(공개) */
+const TUT_HI='왔나, 신참. 탑에 오르기 전에 숫자 결투부터 몸에 익혀 두게. 목검이니 맞아도 안 죽네.';
 const TUT_AI=[{n:5,id:'e_drill'},{n:8,id:'e_heavy'},{n:1,id:'e_drill'},{n:3,id:'e_drill'},{n:7,id:'e_heavy'}];
 const TUT=[
   {t:'여기는 훈련장이에요. 진짜 싸움 전에 숫자 결투를 한 판 연습해 봐요.',need:'next'},
@@ -708,7 +714,7 @@ const HEART='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35L6 21Q0 
 /* 캐릭터 그림: assets/chars/*.webp (GPT 시트에서 잘라냄). [원본 가로, 세로]. 모두 같은 배율 CHK로 그려 키 차이를 유지, 발끝 = y 115.
    발끝 = 그림 하단 */
 const CH={hero:[389,427],guard:[294,462],rogue:[338,367],seer:[325,394],golem:[320,419],knight:[413,450],lord:[446,506],
-  gambler:[386,460],forger:[428,456],plague:[377,450],skel:[359,437],garg:[447,458]},CHK=.235;
+  gambler:[386,460],forger:[428,456],plague:[377,450],skel:[359,437],garg:[447,458],drill:[304,470]},CHK=.235;
 function sprite(k,small){const c=CH[k],q=CHK*(small?.85:1),w=c[0]*q,h=c[1]*q;
   return `<ellipse cx="50" cy="116" rx="30" ry="5" fill="#000" opacity=".5"/><g class="idle"><image href="assets/chars/${k}.webp" x="${(50-w/2).toFixed(1)}" y="${(115-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/></g>`;}
 /* 카드 그림 assets/cards/*.webp, 유물 그림 assets/relics/*.webp (모두 GPT 시트에서 자름). hf는 같은 그림을 색만 바꿔 쓰는 CSS 필터 */
@@ -770,7 +776,7 @@ function screenHTML(k){
 <div class="hinfo" style="--hc:${H.col}"><h3 class="disp">${H.n}</h3><p>${H.d}</p><p class="why">${HSTORY[h].why}</p><div class="hrow"><span class="hp">${HEART}${H.hp}</span>${relicRow(H.relic,1)}</div></div>
 <p class="msub">시작 덱 ${H.deck.length}장. 보상으로 나오는 카드도 모두 ${H.n} 전용이에요</p><div class="grid sdeck">${Object.entries(cnt).map(([id,n])=>`<div class="pickc">${cardHTML(id)}<span class="cnt">×${n}</span></div>`).join('')}</div>
 <button class="bigb" data-act="go-run">${ro(H.n)} 시작</button><button class="ghost" data-act="title">돌아가기</button></div>`];}
-  if(k==='prologue'){const P=STORY[S.pg];return ['full prol',`<div class="pimg"><img src="assets/story/${P.img}.webp" onerror="this.onerror=null;this.src='assets/bg/${P.fb}.webp'" alt=""></div><div class="ptxt"><p>${P.t}</p><div class="pdots" aria-hidden="true">${STORY.map((_,i)=>`<i${i===S.pg?' class="on"':''}></i>`).join('')}</div><button class="bigb" data-act="pnext">${S.pg<STORY.length-1?'다음':'캐릭터 고르기'}</button><button class="ghost" data-act="pskip">건너뛰기</button></div>`];}
+  if(k==='prologue'){const P=STORY[S.pg];return ['full prol',`<div class="pimg"><img class="pbg" src="assets/story/${P.img}.webp" onerror="this.onerror=null;this.src='assets/bg/${P.fb}.webp'" alt="" aria-hidden="true"><img class="pfg" src="assets/story/${P.img}.webp" onerror="this.onerror=null;this.src='assets/bg/${P.fb}.webp'" alt=""></div><div class="ptxt"><p>${P.t}</p><div class="pdots" aria-hidden="true">${STORY.map((_,i)=>`<i${i===S.pg?' class="on"':''}></i>`).join('')}</div><button class="bigb" data-act="pnext">${S.pg<STORY.length-1?'다음':'캐릭터 고르기'}</button><button class="ghost" data-act="pskip">건너뛰기</button></div>`];}
   if(k==='intro'){const H=HEROES[S.hero];return ['full chap',`<div class="rbox"><svg class="spr endspr" viewBox="0 0 100 120" aria-hidden="true">${sprite(H.spr)}</svg><p class="why">${HSTORY[S.hero].why}</p><p class="chs disp">${CHAPTERS[0].s}</p><h2 class="disp">${CHAPTERS[0].n}</h2><p class="story">${CSTORY[0]}</p><button class="bigb" data-act="enter">탑에 들어가기</button></div>`];}
   if(k==='tutdone')return ['full end',`<div class="rbox"><h2 class="disp">훈련 끝</h2><ul class="tsum"><li>이길 판에는 <b>큰 숫자</b>와 <b class="ta">빨간 공격력</b>, 질 판에는 <b>작은 숫자</b>와 <b class="td">파란 방어력</b>.</li><li>적의 숫자는 다 보여요. 내게 없는 숫자가 적의 패예요.</li><li>5턴이 지나면 세트가 끝나고 숫자를 새로 나눠요. 방어도도 그때 사라져요.</li><li>카드 아래쪽 특수 속성은 카드를 누르면 화면 가운데 줄에 설명이 나와요.</li></ul><button class="bigb" data-act="start">탑 오르기</button><button class="ghost" data-act="title">타이틀로</button></div>`];
   if(k==='map')return ['full map',mapHTML()];
@@ -890,6 +896,7 @@ async function intro(viaGate){
   const hid=D.querySelectorAll('#hand .card,#tiles .tile,#echips .chip');hid.forEach(x=>x.style.visibility='hidden');
   const f=S.foe;if(!viaGate)await banner(f.name,f.kind==='F'?null:'#ff5a4a');else await wait(420);
   if(f.kind==='B'&&BOSS_LINE[f.id]){await say(f.k,f.name,BOSS_LINE[f.id],'e');if(f.id==='lord')await say(HEROES[S.hero].spr,HEROES[S.hero].n,HSTORY[S.hero].reply,'p');}
+  if(S.tut&&S.tut.i===0)await say('drill',f.name,TUT_HI,'e');
   hid.forEach(x=>x.style.visibility='');dealAnim();const dp=R_($('drawPile'));D.querySelectorAll('#hand .card').forEach((c,i)=>fly(c,dp,{rot:-40,delay:i*90,d:450,op:0}));
   await wait(600);if(S.showIntent)popIntent();busy=false;renderTip();renderGo();if(S.tut)tutShow();
 }
@@ -969,7 +976,7 @@ function chestAnim(){const c=$('chest');if(c)ani(c,[{transform:'none'},{transfor
 
 /* 한 번 본 것 기록(이야기). 저장이 막힌 환경이면 매번 보여줌 */
 function seen(k,check){try{if(check)return localStorage.getItem('jjd_'+k)==='1';localStorage.setItem('jjd_'+k,'1');}catch(e){}return false;}
-function storyAnim(){ani(D.querySelector('#screen .pimg img'),[{opacity:0,transform:'scale(1.06)'},{opacity:1,transform:'none'}],{d:600});ani(D.querySelector('#screen .ptxt p'),RISE,{d:420,delay:150,fill:'backwards'});}
+function storyAnim(){ani(D.querySelector('#screen .pimg .pfg'),[{opacity:0,transform:'scale(1.06)'},{opacity:1,transform:'none'}],{d:600});ani(D.querySelector('#screen .ptxt p'),RISE,{d:420,delay:150,fill:'backwards'});}
 D.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
   if(b.dataset.n!==undefined){if(busy)return;const i=+b.dataset.n;if(S.tut){if(!tutAllow('n',i)||S.selN===i)return;S.selN=i;selUI();tutNext();return;}S.selN=S.selN===i?null:i;selUI();return;}

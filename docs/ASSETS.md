@@ -16,6 +16,9 @@ UI(숫자 타일, 카드 틀, 공격·방어 배지, 버튼, 피해 숫자)는 �
 | `assets/relics/` | lens abacus coin thorns chalice seven | `sheet4_relics_nodes.png` |
 | `assets/relics/` | crest whet glass herb | `sheet6_icons2.png` 마지막 줄 4칸 |
 | `assets/nodes/` | F E R T B (전투·엘리트·휴식·보물·보스) | `sheet4_relics_nodes.png` 아랫줄 |
+| `assets/story/` | 프롤로그 p1~p4, 엔딩 end_knight·gambler·forger·plague | `sheet7_prologue.png`, `sheet9_endings.png` (불투명 2×2) |
+| `assets/busts/` | 대사 초상화 hero gambler forger plague knight garg lord drill | `sheet8_busts.png` (투명 4×2) |
+| `assets/chars/` | 훈련 교관(drill) | `sheet10_drill.png` (투명, 높이 470으로 줄임) |
 | `assets/bg/` | hall(전투, 챕터마다 색조 필터) castle(타이틀) parchment(지도) campfire(휴식) | `sheet2_backgrounds.png` |
 
 시트 1은 배경이 가짜 반투명 흰색이라 흰색 플러드필로 제거했고, 나머지는 진짜 투명 PNG라 격자로 자르기만 함(`python3 tools/cut_icons.py`, 옆 칸에서 넘어온 티끌은 자동 제거).
@@ -45,16 +48,16 @@ UI(숫자 타일, 카드 틀, 공격·방어 배지, 버튼, 피해 숫자)는 �
 1줄: (아이콘) / (아이콘) / …
 ```
 
-## 이야기·튜토리얼용 그림 (아직 없음, 받으면 자동 적용)
+## 이야기·튜토리얼용 그림 (적용 완료)
 
-없는 동안 게임은 대신 그림을 씀: 프롤로그는 기존 배경, 대사 초상화는 전신 그림 윗부분, 엔딩은 캐릭터 전신, 훈련 교관은 경비병 그림 색만 바꿈.
+파일이 없으면 게임은 대신 그림을 씀(프롤로그는 기존 배경, 대사 초상화는 전신 그림 윗부분, 엔딩 그림은 생략). 다시 그릴 때 아래 프롬프트를 씀.
 
 | 시트 파일명 (`assets/sheets/`) | 잘린 결과 | 쓰는 곳 |
 |---|---|---|
 | `sheet7_prologue.png` | `assets/story/p1~p4.webp` | 처음 '탑 오르기'를 누르면 나오는 프롤로그 4장면 |
 | `sheet8_busts.png` | `assets/busts/hero gambler forger plague knight garg lord drill.webp` | 보스 등장 대사 상자의 초상화 |
 | `sheet9_endings.png` | `assets/story/end_knight end_gambler end_forger end_plague.webp` | 탑 정복 화면 |
-| `sheet10_drill.png` | `assets/chars/drill.webp` | 튜토리얼 상대 훈련 교관. 받으면 `FOES.drill`의 `k`를 `'drill'`로, `fil` 삭제, `CH`에 크기 추가 |
+| `sheet10_drill.png` | `assets/chars/drill.webp` | 튜토리얼 상대 훈련 교관 (`CH.drill`) |
 
 시트를 위 이름으로 넣고 `python3 tools/cut_icons.py`만 돌리면 잘림.
 

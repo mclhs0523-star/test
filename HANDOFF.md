@@ -84,14 +84,17 @@ node tools/duel.js 300 guard,lord # 시작 덱으로 적마다 1:1 전투 → �
 - 프롤로그를 봤는지는 `localStorage`의 `jjd_story`(`seen()`, 저장이 막히면 매번 보여줌). 타이틀 '이야기'로 다시 볼 수 있음.
 - **튜토리얼**: 타이틀 '튜토리얼'. `newTutorial()`이 기사 시작 덱, 숫자(나 2 4 6 9 10 / 교관 1 3 5 7 8), 손패를 고정하고 교관 행동은 `TUT_AI`(`tutAI()`가 `planAI` 대신). 순수 로직이라 `step()`은 그대로.
   - 안내 단계는 `TUT` 배열: `t` 문구, `el` 비출 요소, `need`(`'next'` 버튼 / `{n:숫자}` / `{c:카드 id}` / `'go'`). `tutAllow()`가 단계에 맞는 입력만 받음.
+  - 시작할 때 교관 인사(`TUT_HI`) 대사 상자 → 첫 안내.
   - 교관 카드 `e_drill`(공격 3, 방어 0)은 문구의 피해 계산(4+4=8, 4+3=7, 체력 15)과 맞춰 둔 것. 숫자·카드를 바꾸면 문구도 같이 고칠 것.
 
 ## 5. 아트 현황
 
-모든 그림이 GPT 그림 (임시 그림 없음). 원본은 ChatGPT 공유 링크 2개의 PNG 6장 → `assets/sheets/`.
-- 캐릭터 12종 `assets/chars/*.webp`
+모든 그림이 GPT 그림 (임시 그림 없음). 원본은 ChatGPT 공유 링크 3개의 PNG 10장 → `assets/sheets/`.
+- 캐릭터 13종 `assets/chars/*.webp`
   - 시트 1(흰 배경, `tools/cut_sheet.py`): 기사·경비병·도적·점술사·골렘·철갑 기사·암호 군주
   - 시트 5(투명, `tools/cut_icons.py`의 `chars()`): 도박사·위조범·역병 의사·해골 병사·가고일
+  - 시트 10: 훈련 교관(`drill`, 다른 캐릭터와 같은 해상도로 줄여 저장)
+- 이야기 그림 `assets/story/`(프롤로그 p1~p4, 엔딩 end_캐릭터, 시트 7·9, 검은 칸 여백을 찾아 자름), 대사 초상화 8개 `assets/busts/`(시트 8, 아래에 붙여 정사각). 폰 세로 화면에서 프롤로그는 장면을 통째로 보여 주고 빈 곳은 흐린 같은 그림.
 - 카드 그림 28개 `assets/cards/`(시트 3·6), 유물 10개 `assets/relics/`(시트 4·6), 지도 노드 5개 `assets/nodes/`, 배경 4장 `assets/bg/`(hall·castle·parchment·campfire). 모두 `tools/cut_icons.py`로 자름(투명 PNG라 격자 크롭 + 옆 칸 티끌 제거).
 - 새 그림 추가: 시트를 `assets/sheets/`에 넣고 `cut_icons.py`에 `grid()`/`chars()` 한 줄 추가 → 캐릭터는 `CH`에 잘린 크기(스크립트가 출력) 기입.
 - 같은 그림을 색만 바꿔 쓰는 적: 그림자 도적·해골 기사·수정 골렘·광신도·근위 기사·작은 가고일·흑기사(`FOES[*].fil`). 카드도 `hf`로 색만 바꿔 재활용.
