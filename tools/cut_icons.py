@@ -56,3 +56,20 @@ os.makedirs(P('assets/bg'), exist_ok=True)
 for n, box in [('hall', (21, 20, 756, 499)), ('castle', (780, 20, 1515, 500)), ('parchment', (21, 523, 756, 1001)), ('campfire', (780, 523, 1515, 1001))]:
     bg.crop(box).save(P('assets/bg', n + '.webp'), quality=84, method=6)
 print('ok')
+
+# 이야기 그림(불투명 16:9 장면, 2×2): 칸을 조금 안쪽으로 잘라 가로 960으로 저장
+def panels(src, names, outdir, cols=2, rows=2, w=960):
+    if not os.path.exists(P('assets/sheets', src)): return
+    im = Image.open(P('assets/sheets', src)).convert('RGB'); W, H = im.size; os.makedirs(P(outdir), exist_ok=True)
+    for i, n in enumerate(names):
+        c, r = i % cols, i // cols; cw, ch = W // cols, H // rows; ix, iy = int(cw * .015), int(ch * .015)
+        cell = im.crop((c * cw + ix, r * ch + iy, (c + 1) * cw - ix, (r + 1) * ch - iy))
+        cell.resize((w, round(w * cell.height / cell.width)), Image.LANCZOS).save(P(outdir, n + '.webp'), quality=84, method=6); print(n)
+
+# 이야기용 시트 (docs/ASSETS.md의 프롬프트로 받은 뒤 이 이름으로 assets/sheets에 넣으면 잘림)
+panels('sheet7_prologue.png', ['p1', 'p2', 'p3', 'p4'], 'assets/story')
+panels('sheet9_endings.png', ['end_knight', 'end_gambler', 'end_forger', 'end_plague'], 'assets/story')
+if os.path.exists(P('assets/sheets/sheet8_busts.png')):
+    grid('sheet8_busts.png', ['hero', 'gambler', 'forger', 'plague', 'knight', 'garg', 'lord', 'drill'], 'assets/busts', 256, 4, 2)
+if os.path.exists(P('assets/sheets/sheet10_drill.png')):
+    chars('sheet10_drill.png', ['drill'], 1, 1)
