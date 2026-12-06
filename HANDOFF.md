@@ -1,4 +1,4 @@
-# 숫자결투 (Number Duel) — 인수인계
+# 짭더스 — 인수인계
 
 다빈치 코드(숫자 추리) × 슬레이 더 스파이어(덱빌딩 로그라이크)를 섞은 1인용 카드 결투 게임 프로토타입.
 현재 상태: **`index.html`로 완전히 플레이 가능** (빌드 없음, 외부 의존성 없음. 폰트·그림은 `assets/`에 동봉).
@@ -50,8 +50,8 @@
 | `#scene` | 배경 `<img id="bgi" src="assets/bg/hall.webp">`(챕터마다 CSS filter로 색조) + 위아래 그라데이션 + 불씨 |
 | 데이터 | `C`(카드), `KW`(특수 속성), `HEROES`, `RL`(유물), `FOES`(적), `CHAPTERS`, `MAP_E`, `NODE` |
 | **순수 로직** (DOM 접근 없음) | `newRun(hero)` `genMap` `avail` `enterNode` `startFight` `draw` `newSet` `atkBonus` `evalPlay` `planAI` `takeHit` `resolve` `step` `endFight` `rewardCards` `pickReward` `nextChapter` `restHeal` `upgrade` `openChest` |
-| 렌더 | `sprite(k)`(캐릭터 그림), `icon()`(카드 그림), `relicIcon()`, `cardHTML`, `dL`(긴 설명), `hudHTML`, `render*`, `mapHTML`, `screenHTML`(타이틀/캐릭터 선택/지도/보상/챕터/휴식/강화/보물/엔딩), `renderModal`(덱·규칙) |
-| 연출 | `fly` `away` `floatAt` `slash` `hurt` `shieldPop` `shake` `banner` `lunge` `flipTo` `flipText` `pulseStat` `dealAnim` — 전부 Web Animations API |
+| 렌더 | `sprite(k)`(캐릭터 그림), `icon()`(카드 그림), `relicIcon()`, `cardHTML`, `dL`(긴 설명), `hudHTML`, `render*`, `mapHTML`, `screenHTML`(타이틀/캐릭터 선택/지도/보상/챕터/휴식/강화/보물/엔딩), `renderModal`(덱·규칙·유물 목록) |
+| 연출 | `fly` `away` `floatAt` `slash` `hurt` `shieldPop` `shake` `banner` `lunge` `flipTo` `flipText` `pulseStat` `dealAnim` — 전부 Web Animations API. 화면 전환은 `gate(change,cap,after)`(철문이 닫히고 `change()` 실행, `cap`이 있으면 다음 방 이름표, 열리면서 `after()`), 화면별 등장 연출은 `enter(k)`(`renderScreen`이 화면이 바뀔 때 한 번 호출), 보상 카드 날리기 `cardToDeck` |
 | 흐름 | `play()` : step()으로 상태를 한 번에 확정 → `resolve`가 만든 이벤트 배열(`ev`, 각 이벤트에 HP/방어/상태 스냅샷 `s2`)을 `fx()`로 순서대로 재생 |
 | 입력 | document 클릭 위임(`data-act`, `data-n`, `data-c`), 키보드(1~5, Q~Y, Enter) |
 | 상태 보존 | `window.claude.hot.snapshot/ready` (claude.ai 아티팩트용. 일반 브라우저에선 무시됨) |

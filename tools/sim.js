@@ -1,4 +1,4 @@
-// 숫자결투 밸런스 시뮬레이터
+// 짭더스 밸런스 시뮬레이터
 // 사용법: node tools/sim.js [판수] [캐릭터]     예) node tools/sim.js 2000   /   node tools/sim.js 1000 gambler
 // index.html의 <script>를 __SIM 모드로 읽어 순수 로직만 실행한다.
 // 봇은 적 AI와 같은 평가 함수(evalPlay)로 숫자·카드를 고르고, 렌즈·간파로 적 행동이 보이면 그 정보도 쓴다.
