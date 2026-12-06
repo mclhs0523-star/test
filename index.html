@@ -253,6 +253,13 @@ button.pickc:hover .card{transform:translateY(-6px)}
 .leg img{width:26px;height:26px}
 /* 철문: 화면 전환 때 좌우에서 닫혔다 열림. 닫힌 동안 다음 방 이름을 보여줌 */
 #veil{position:absolute;inset:0;z-index:35;pointer-events:none;overflow:hidden}
+/* 시작 로딩: 그림·폰트를 다 받은 뒤 타이틀 */
+#boot{position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#21182c,#0b0810 70%)}
+#boot .bt{display:flex;flex-direction:column;align-items:center;gap:16px;width:min(70%,320px)}
+#boot .blogo{font-family:var(--fd);font-size:44px;letter-spacing:.06em;color:#e8c66a;text-shadow:0 3px 0 #5a3d1c}
+#boot .bbar{width:100%;height:8px;border-radius:4px;background:#1a1322;border:1px solid #5b4b70;overflow:hidden}
+#boot .bbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8862e,#e8c66a);transition:width .15s linear}
+#boot small{font-family:var(--fu);font-size:13px;color:#a99bb8;font-variant-numeric:tabular-nums}
 #veil.on{pointer-events:auto}
 #veil .dr,#veil .dl{position:absolute;top:0;bottom:0;width:50.5%;transition:none;
   background:linear-gradient(#0000 0 14%,#5b4b70 14% 15.2%,#0000 15.2% 84.8%,#5b4b70 84.8% 86%,#0000 86%),repeating-linear-gradient(90deg,#2a2035 0 46px,#211a2b 46px 48px,#2a2035 48px 50px),#2a2035;box-shadow:0 0 40px #000}
@@ -262,6 +269,21 @@ button.pickc:hover .card{transform:translateY(-6px)}
 #veil .vcap small{font-size:16px;color:var(--gold)}
 #veil .vcap b{font-family:var(--fd);font-weight:400;font-size:clamp(30px,8vw,48px);text-shadow:0 3px 0 #000}
 #veil .vcap.boss b{color:#ff8f86}
+/* 대전 */
+.bigb.alt{padding:0 44px}.bigb.alt::after{background:linear-gradient(#3b2e52,#231a33)}
+.vbox{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 12px 16px;background:#1a1322;border:1px solid #43355a;border-radius:8px}
+.vbox h3{margin:0;font-weight:400;font-size:20px;color:var(--gold)}
+.vrow{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.vin{width:9.5ch;height:42px;padding:0 12px;border-radius:6px;border:2px solid #5b4b70;background:#0f0b15;color:var(--ink);font-family:var(--fd);font-size:22px;letter-spacing:.2em;text-align:center;text-transform:uppercase}
+.vin:focus{outline:none;border-color:var(--gold)}
+.vin::placeholder{font-family:var(--fu);font-size:14px;letter-spacing:0;color:#7d6f8c}
+.vcode{margin:0;font-size:56px;letter-spacing:.18em;color:#f3dc9a;text-shadow:0 4px 0 #000;user-select:all}
+.vmsg{margin:0;color:#ff9b8f}
+.vwait::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:vdots 1.2s steps(4) infinite}
+@keyframes vdots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.hcard small{font-size:12px;color:var(--mut)}
+.hcard[disabled]{opacity:.5}
+.intent.rdy{border-color:#7ddc8a;color:#7ddc8a}
 /* 타이틀 보조 링크 */
 .tlinks{display:flex;gap:6px;justify-content:center}
 /* 이야기: 프롤로그, 동기, 장 이야기 */
@@ -348,6 +370,7 @@ button.pickc:hover .card{transform:translateY(-6px)}
   <div id="veil" aria-hidden="true"><i class="dl"></i><i class="dr"></i><div class="vcap"></div></div>
   <div id="modal" hidden></div>
   <div id="toast" role="status"></div>
+  <div id="boot" role="status" aria-live="polite"><div class="bt"><b class="blogo">짭더스</b><div class="bbar"><i id="bootBar"></i></div><small id="bootTxt">그림 불러오는 중</small></div></div>
 </div>
 <script>
 {
@@ -358,9 +381,11 @@ const T=RM?0.05:1;
 const wait=ms=>new Promise(r=>setTimeout(r,ms*T));
 const ani=(el,kf,o={})=>{if(!el||!el.animate)return Promise.resolve();return el.animate(kf,{duration:Math.max(1,(o.d??300)*T),easing:o.e||'cubic-bezier(.2,.8,.2,1)',delay:(o.delay||0)*T,fill:o.fill||'none'}).finished.catch(()=>{});};
 const U=()=>Math.min(innerWidth*.021,innerHeight*.0112);
-const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const rint=n=>Math.floor(Math.random()*(n+1));
+/* 게임 로직의 난수. 대전(S.vs) 중에는 두 사람이 같은 결과를 내도록 S.vs.rs를 씨앗으로 쓰는 mulberry32. 연출용 난수는 Math.random 그대로 */
+function rnd(){if(typeof S==='object'&&S&&S.vs){let t=S.vs.rs=(S.vs.rs+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}return Math.random();}
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(rnd()*a.length)];
+const rint=n=>Math.floor(rnd()*(n+1));
 const O={p:'e',e:'p'},SIDES=['p','e'];
 
 /* ===== 카드 =====
@@ -597,7 +622,7 @@ function draw(s){const d=S[s+'draw'],x=S[s+'dis'];if(!d.length&&x.length)d.push(
 function startFight(fid,r,kind){const f=FOES[fid];S.foe={...f,id:fid,kind};const hp=f.hp+r;S.e={hp,max:hp,bl:0,st:ST0()};S.p.bl=0;S.p.st=ST0();if(has('whet'))S.p.st.str=1;
   S.pdraw=shuf([...S.deck]);S.pdis=[];S.phand=[];S.edraw=shuf([...f.deck]);S.edis=[];S.ehand=[];for(let i=0;i<4;i++){draw('p');draw('e');}
   S.set=0;S.last=null;S.lastW=null;S.peekNext=false;S.coinUsed=false;S.selN=S.selC=null;S.scr='battle';newSet();}
-function newSet(){S.set++;S.turn=1;const d=shuf([1,2,3,4,5,6,7,8,9,10]);S.pn=d.slice(0,5).sort((a,b)=>a-b);S.en=d.slice(5).sort((a,b)=>a-b);S.p.bl=has('crest')?4:0;S.e.bl=S.foe.sb;planAI();}
+function newSet(){S.set++;S.turn=1;const d=shuf([1,2,3,4,5,6,7,8,9,10]);S.pn=d.slice(0,5).sort((a,b)=>a-b);S.en=d.slice(5).sort((a,b)=>a-b);S.p.bl=has('crest')?4:0;S.e.bl=S.foe.sb;if(S.vs){S.ai=null;S.showIntent=false;}else planAI();}
 
 /* 공격 보너스 (힘·적 보정·유물·조건부 속성). num은 최종 숫자 */
 function atkBonus(s,c,num){const x=c.x;let b=S[s].st.str+(s==='e'?S.foe.atk:0);
@@ -675,24 +700,51 @@ function resolve(pId,pn,eId,en){
     if(x.heal){const h=Math.min(x.heal,S[s].max-S[s].hp);if(h>0){S[s].hp+=h;push({k:'heal',s,v:h});}}
     if(x.str){S[s].st.str+=x.str;push({k:'status',s,t:'str',v:x.str});}
     if(x.fog){S[t].st.psn+=x.fog;push({k:'status',s:t,t:'psn',v:x.fog});}
-    if(x.peek&&s==='p'){S.peekNext=true;push({k:'float',s:'e',t:'행동 간파!',c:'spc'});}}
+    if(x.peek&&(s==='p'||S.vs)){if(s==='p')S.peekNext=true;else S.peekE=true;push({k:'float',s:t,t:'행동 간파!',c:'spc'});}}
   // 턴 끝: 독
   for(const s of SIDES){const st=S[s].st;if(st.psn>0&&S[s].hp>0){const p=st.psn;S[s].hp-=p;st.psn--;push({k:'dmg',s,v:p,r:p,src:'독'});}}
   return {ev,w,v};
 }
 function step(){
-  const pc=S.phand[S.selC],pn=S.pn[S.selN],a=S.ai,cc=card(pc);
+  const pc=S.phand[S.selC],pn=S.pn[S.selN],a=S.ai,cc=card(pc),ec=card(a.id);if(S.vs)S.peekNext=S.peekE=false;
   S.phand.splice(S.selC,1);S.pn.splice(S.selN,1);S.en.splice(S.en.indexOf(a.n),1);S.ehand.splice(a.hi,1);
   const oldPn=[...S.pn],oldEn=[...S.en],R=resolve(pc,pn,a.id,a.n);
   S.last={pc,ec:a.id,pv:R.v.p,ev:R.v.e,w:R.w};S.lastW=R.w;
-  if(!cc.x.exh)S.pdis.push(pc);S.edis.push(a.id);
-  let drew=0;for(let i=0;i<1+(cc.x.draw||0);i++)if(S.phand.length<6&&draw('p'))drew++;
-  draw('e');S.selN=S.selC=null;let end=null,ns=false;
-  if(S.e.hp<=0){S.e.hp=0;if(S.p.hp<=0)S.p.hp=1;end='win';}
+  if(!cc.x.exh)S.pdis.push(pc);if(!ec.x.exh)S.edis.push(a.id);
+  let drew=0,drewE=0;for(let i=0;i<1+(cc.x.draw||0);i++)if(S.phand.length<6&&draw('p'))drew++;
+  for(let i=0;i<1+(ec.x.draw||0);i++)if(S.ehand.length<6&&draw('e'))drewE++;
+  S.selN=S.selC=null;let end=null,ns=false;
+  if(S.vs&&S.e.hp<=0&&S.p.hp<=0){S.p.hp=S.e.hp=0;end='draw';}
+  else if(S.e.hp<=0){S.e.hp=0;if(S.p.hp<=0)S.p.hp=1;end='win';}
   else if(S.p.hp<=0){S.p.hp=0;end='lose';}
-  else if(++S.turn>5){newSet();ns=true;}else if(S.tut)tutAI();else planAI();
-  return {pc,pn,a,R,oldPn,oldEn,drew,end,ns};
+  else if(++S.turn>5){newSet();ns=true;}else if(S.vs)S.ai=null;else if(S.tut)tutAI();else planAI();
+  return {pc,pn,a,R,oldPn,oldEn,drew,drewE,end,ns};
 }
+/* ===== 대전 =====
+   두 사람이 같은 씨앗(seed)으로 같은 전투를 각자 계산한다(주고받는 건 고른 숫자·카드뿐).
+   기준 상태는 방장 = p, 손님 = e. 손님 화면은 mirror()로 p/e를 뒤집은 상태를 보여 주고, 계산할 때만 다시 뒤집어 step()을 돌린다.
+   유물 없음, 체력 60%, 시작 덱 + 전용 카드 4장(씨앗으로 뽑음). 간파는 '상대가 먼저 고르면 그 카드가 보임' */
+function vsFoe(h,tag){const H=HEROES[h];return {name:H.n,k:H.spr,flip:1,kind:'V',atk:0,sb:0,skill:1,trait:tag||'상대',hero:h};}
+function vsDeck(h){return [...HEROES[h].deck,...shuf([...HEROES[h].pool]).slice(0,4)];}
+const vsHp=h=>Math.round(HEROES[h].hp*.6);
+function vsStart(seed,hh,gh,o){S={scr:'battle',vs:{rs:seed|0,hh,gh,g:false,k:0,...(o||{})},hero:hh,relics:[],ch:0,row:-1,map:null,visited:[],fights:0,modal:null,selN:null,selC:null,last:null};
+  S.vs.dk={h:vsDeck(hh),g:vsDeck(gh)};S.deck=S.vs.dk.h;S.foe=vsFoe(gh,S.vs.local?'2P':'');
+  S.p={hp:vsHp(hh),max:vsHp(hh),bl:0,st:ST0()};S.e={hp:vsHp(gh),max:vsHp(gh),bl:0,st:ST0()};
+  S.pdraw=shuf([...S.vs.dk.h]);S.pdis=[];S.phand=[];S.edraw=shuf([...S.vs.dk.g]);S.edis=[];S.ehand=[];for(let i=0;i<4;i++){draw('p');draw('e');}
+  S.set=0;S.lastW=null;S.peekNext=S.peekE=false;S.coinUsed=false;newSet();}
+const swS=x=>x==='p'?'e':x==='e'?'p':x;
+function mirror(s){const m={...s,vs:{...s.vs,g:!s.vs.g}};
+  for(const[a,b]of[['p','e'],['pn','en'],['phand','ehand'],['pdraw','edraw'],['pdis','edis'],['peekNext','peekE']]){m[a]=s[b];m[b]=s[a];}
+  m.lastW=swS(s.lastW);if(s.last)m.last={pc:s.last.ec,ec:s.last.pc,pv:s.last.ev,ev:s.last.pv,w:swS(s.last.w)};
+  const V=m.vs,me=V.g?V.gh:V.hh,op=V.g?V.hh:V.gh;m.hero=me;m.foe=vsFoe(op,V.local?(V.g?'1P':'2P'):'');m.deck=V.dk[V.g?'g':'h'];
+  m.selN=m.selC=null;m.ai=null;m.lock=null;return m;}
+function mirE(e){const o={...e};for(const k of['s','t','w'])o[k]=swS(e[k]);if(e.k==='result'){o.pv=e.ev;o.ev=e.pv;}if(e.s2)o.s2={p:e.s2.e,e:e.s2.p};return o;}
+/* mp: 내 선택, op: 상대 선택 ({n: 숫자 값, c: 손패 번호}). 화면 기준 결과를 돌려주고 S는 내 화면 상태로 남김 */
+function vsStep(mp,op){const g=S.vs.g;if(g)S=mirror(S);const hp=g?op:mp,gp=g?mp:op;
+  S.selN=S.pn.indexOf(hp.n);S.selC=hp.c;S.ai={n:gp.n,hi:gp.c,id:S.ehand[gp.c]};
+  const I=step();S.vs.k++;if(!g)return I;
+  S=mirror(S);
+  return {pc:I.a.id,pn:I.a.n,a:{n:I.pn,id:I.pc,hi:hp.c},R:{ev:I.R.ev.map(mirE),w:swS(I.R.w),v:{p:I.R.v.e,e:I.R.v.p}},oldPn:I.oldEn,oldEn:I.oldPn,drew:I.drewE,drewE:I.drew,end:I.end==='win'?'lose':I.end==='lose'?'win':I.end,ns:I.ns};}
 const relicPool=()=>Object.keys(RL).filter(r=>!S.relics.includes(r));
 function rewardCards(boss){const P=HEROES[S.hero].pool,out=[];
   while(out.length<3){const c=P.filter(id=>!out.includes(id)),w=c.map(id=>C[id].r===2?(boss?4:1):3);let t=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while((t-=w[i])>0)i++;out.push(c[i]);}
@@ -707,7 +759,7 @@ const restAmt=()=>Math.min(Math.round(S.p.max*(has('herb')?.5:.35)),S.p.max-S.p.
 function restHeal(){S.p.hp+=restAmt();S.scr='map';}
 function upgrade(i){if(!S.deck[i].endsWith('+'))S.deck[i]+='+';S.scr='map';}
 function openChest(){const pool=relicPool(),r=pool.length?pick(pool):null;if(r)S.relics.push(r);S.chest={opened:true,relic:r};}
-if(W.__SIM)W.__G={fight:startFight,get S(){return S},newRun,avail,enterNode,step,endFight,pickReward,nextChapter,restHeal,upgrade,openChest,card,evalPlay,HEROES,CHAPTERS,C};
+if(W.__SIM)W.__G={vsStart,vsStep,mirror,fight:startFight,get S(){return S},set S(v){S=v},newRun,avail,enterNode,step,endFight,pickReward,nextChapter,restHeal,upgrade,openChest,card,evalPlay,HEROES,CHAPTERS,C};
 
 /* ===== 렌더 ===== */
 const HEART='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35L6 21Q0 13 7 7Q14 2 20 10Q26 2 33 7Q40 13 34 21Z" fill="currentColor"/></svg>';
@@ -715,8 +767,9 @@ const HEART='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35L6 21Q0 
    발끝 = 그림 하단 */
 const CH={hero:[389,427],guard:[294,462],rogue:[338,367],seer:[325,394],golem:[320,419],knight:[413,450],lord:[446,506],
   gambler:[386,460],forger:[428,456],plague:[377,450],skel:[359,437],garg:[447,458],drill:[304,470]},CHK=.235;
-function sprite(k,small){const c=CH[k],q=CHK*(small?.85:1),w=c[0]*q,h=c[1]*q;
-  return `<ellipse cx="50" cy="116" rx="30" ry="5" fill="#000" opacity=".5"/><g class="idle"><image href="assets/chars/${k}.webp" x="${(50-w/2).toFixed(1)}" y="${(115-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/></g>`;}
+function sprite(k,small,flip){const c=CH[k],q=CHK*(small?.85:1),w=c[0]*q,h=c[1]*q;   // flip: 대전 상대처럼 오른쪽을 보는 그림을 왼쪽으로 돌림
+  const g=`<g class="idle"><image href="assets/chars/${k}.webp" x="${(50-w/2).toFixed(1)}" y="${(115-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/></g>`;
+  return `<ellipse cx="50" cy="116" rx="30" ry="5" fill="#000" opacity=".5"/>${flip?`<g transform="translate(100 0) scale(-1 1)">${g}</g>`:g}`;}
 /* 카드 그림 assets/cards/*.webp, 유물 그림 assets/relics/*.webp (모두 GPT 시트에서 자름). hf는 같은 그림을 색만 바꿔 쓰는 CSS 필터 */
 const icon=(k,hf)=>`<img src="assets/cards/${k}.webp" alt="" draggable="false"${hf?` style="filter:${hf}"`:''}>`;
 const relicIcon=r=>`<img src="assets/relics/${r}.webp" alt="" draggable="false">`;
@@ -730,30 +783,34 @@ function dL(c){const p=[];if(c.x.forge)p.push('공격력·방어력 = 적이 낸
   for(const[k,v]of Object.entries(c.x))if(k!=='forge')p.push(`<i class="tw ${KW[k].t}">${KW[k].s(v)}</i> ${KW[k].l(v)}`);else if(v>1)p.push(`위조 +${(v-1)*2}: 베낀 수치에 +${(v-1)*2}`);
   return p.join('<span class="sep"></span>');}
 /* 유물은 한 줄짜리 묶음 버튼. 폰에서는 겹쳐 3개만 보이고 나머지는 숫자로, 누르면 유물 목록 */
-function hudHTML(){const n=S.relics.length;return `<span class="hp">${HEART}<span class="hudhp">${S.p.hp}/${S.p.max}</span></span><span class="flr">${CHAPTERS[S.ch].s} ${S.row<0?'입구':S.row+1+'층'}</span>${n?`<button class="rels" data-act="relics" aria-label="유물 ${n}개 보기">${S.relics.map(r=>`<span class="relic">${relicIcon(r)}</span>`).join('')}${n>3?`<i class="rn">${n}</i>`:''}</button>`:''}<span class="hsp"></span><button class="hb" data-act="deck">덱 ${S.deck.length}</button><button class="hb" data-act="rules" aria-label="규칙">?</button>`;}
+function hudHTML(){const n=S.relics.length;if(S.vs)return `<span class="hp">${HEART}<span class="hudhp">${S.p.hp}/${S.p.max}</span></span><span class="flr">${S.vs.local?(S.vs.g?'2P':'1P')+' 화면':'대전'+(S.vs.code?' · '+S.vs.code:'')}</span><span class="hsp"></span><button class="hb" data-act="deck">덱 ${S.deck.length}</button><button class="hb" data-act="rules" aria-label="규칙">?</button><button class="hb" data-act="vsquit">나가기</button>`;return `<span class="hp">${HEART}<span class="hudhp">${S.p.hp}/${S.p.max}</span></span><span class="flr">${CHAPTERS[S.ch].s} ${S.row<0?'입구':S.row+1+'층'}</span>${n?`<button class="rels" data-act="relics" aria-label="유물 ${n}개 보기">${S.relics.map(r=>`<span class="relic">${relicIcon(r)}</span>`).join('')}${n>3?`<i class="rn">${n}</i>`:''}</button>`:''}<span class="hsp"></span><button class="hb" data-act="deck">덱 ${S.deck.length}</button><button class="hb" data-act="rules" aria-label="규칙">?</button>`;}
 function stHTML(st){let h='';if(st.str)h+=`<i class="sx str">힘 ${st.str}</i>`;if(st.psn)h+=`<i class="sx psn">독 ${st.psn}</i>`;if(st.weak)h+=`<i class="sx weak">약화 ${st.weak}</i>`;return h;}
 
 function setBars(s2){s2=s2||{p:S.p,e:S.e};SIDES.forEach(k=>{const mx=S[k].max,hp=Math.max(0,s2[k].hp),bl=s2[k].bl;$(k+'Bar').style.width=$(k+'Lag').style.width=hp/mx*100+'%';$(k+'Hp').textContent=`${hp}/${mx}`;const b=$(k+'Blk');b.textContent=bl;b.classList.toggle('z',!bl);$(k+'St').innerHTML=stHTML(s2[k].st||S[k].st);});
   D.querySelectorAll('.hudhp').forEach(x=>x.textContent=`${Math.max(0,s2.p.hp)}/${S.p.max}`);}
-function renderIntent(){const it=$('intent');if(S.showIntent&&S.ai){const c=card(S.ai.id),f=c.x.forge;it.className='intent '+role(c);it.innerHTML=`${icon(c.art,c.hf)}${c.n}<span class="iad"><b class="ia">${f?'?':c.a}</b><b class="id">${f?'?':c.d}</b></span>`;}else{it.className='intent unk';it.innerHTML='<b>?</b>';}}
+const oppPick=()=>S.vs?(S.vs.local?S.vs.first:NET.op):null;
+function renderIntent(){const it=$('intent');if(S.vs){const o=oppPick(),id=o&&S.peekNext?S.ehand[o.c]:null;if(id){const c=card(id),f=c.x.forge;it.className='intent '+role(c);it.innerHTML=`${icon(c.art,c.hf)}${c.n}<span class="iad"><b class="ia">${f?'?':c.a}</b><b class="id">${f?'?':c.d}</b></span>`;}else{it.className='intent unk'+(o?' rdy':'');it.innerHTML=o?'<b>!</b>':'<b>?</b>';}return;}
+  if(S.showIntent&&S.ai){const c=card(S.ai.id),f=c.x.forge;it.className='intent '+role(c);it.innerHTML=`${icon(c.art,c.hf)}${c.n}<span class="iad"><b class="ia">${f?'?':c.a}</b><b class="id">${f?'?':c.d}</b></span>`;}else{it.className='intent unk';it.innerHTML='<b>?</b>';}}
 function renderClash(){const L=S.last,cl=$('clash');
   if(!L){cl.className='cidle';cl.innerHTML='<div class="cs p"></div><div id="vs" class="disp">VS</div><div class="cs e"></div>';return;}
   cl.className='old';const sym=L.pv>L.ev?'&gt;':L.pv<L.ev?'&lt;':'=';
-  cl.innerHTML=`<div class="cs p"><span class="tile ct">${L.pv}</span></div><div id="vs" class="disp">${sym}</div><div class="cs e"><span class="tile dk ct">${L.ev}</span></div><small>지난 턴 ${L.w==='p'?'내가 이김':L.w==='e'?'적이 이김':'비김'}</small>`;}
+  cl.innerHTML=`<div class="cs p"><span class="tile ct">${L.pv}</span></div><div id="vs" class="disp">${sym}</div><div class="cs e"><span class="tile dk ct">${L.ev}</span></div><small>지난 턴 ${L.w==='p'?'내가 이김':L.w==='e'?(S.vs?'상대가':'적이')+' 이김':'비김'}</small>`;}
 function renderTiles(a){$('tiles').innerHTML=a.map((n,i)=>`<button class="tile" data-n="${i}" aria-pressed="${S.selN===i}" aria-label="숫자 ${n}">${n}</button>`).join('');}
 function renderChips(a){$('echips').innerHTML=a.map(n=>`<span class="tile dk chip" data-v="${n}">${n}</span>`).join('');}
 function renderHand(a){const n=a.length,sp=Math.min(n>5?7.4:n>4?9:11.2,(innerWidth/U()-(n>4?22:16))/Math.max(1,n-1)),rs=n>4?2.5:5;$('hand').innerHTML=a.map((id,i)=>{const o=i-(n-1)/2;return `<button class="hc" data-c="${i}" style="--o:${o};--sp:${sp.toFixed(2)};--rs:${rs}deg;--d:${(o*o*(n>4?.3:.45)).toFixed(2)}" aria-pressed="${S.selC===i}" aria-label="${card(id).n}">${cardHTML(id)}</button>`;}).join('');}
 function renderOrb(){$('orb').innerHTML=`<b>${Math.min(S.turn,5)}/5</b><small>세트 ${S.set}</small>`;}
 function renderPiles(){$('drawPile').innerHTML=`<small>덱</small>${S.pdraw.length}`;$('discPile').innerHTML=`<small>버림</small>${S.pdis.length}`;}
 function renderTip(){let h='';
-  if(!busy){const n=S.selN!==null?S.pn[S.selN]:null,c=S.selC!==null?card(S.phand[S.selC]):null;
+  if(S.vs&&!busy&&S.lock)h='상대가 고르기를 기다리는 중이에요';
+  else if(S.vs&&!busy&&S.selN===null&&S.selC===null)h=`상대는 ${oppPick()?'<b>이미 골랐어요</b>':'고르는 중이에요'}. 숫자 1개와 카드 1장을 고르고 <b>공개</b>를 누르세요`;
+  else if(!busy){const n=S.selN!==null?S.pn[S.selN]:null,c=S.selC!==null?card(S.phand[S.selC]):null;
     if(n===null&&!c)h='숫자 타일 1개와 카드 1장을 고르고 <b>공개</b>를 누르세요. 숫자가 높으면 <b class="ta">공격</b>, 낮으면 <b class="td">방어</b>가 발동해요';
-    else{const p=[];if(n!==null)p.push(`<b>${n}</b>은 적 숫자 ${S.en.length}개 중 ${S.en.filter(x=>x<n).length}개보다 큼`);if(c)p.push(`<b>${c.n}</b> ${dL(c)}`);h=p.join('<span class="sep"></span>');}}
+    else{const p=[];if(n!==null)p.push(`<b>${n}</b>은 ${S.vs?'상대':'적'} 숫자 ${S.en.length}개 중 ${S.en.filter(x=>x<n).length}개보다 큼`);if(c)p.push(`<b>${c.n}</b> ${dL(c)}`);h=p.join('<span class="sep"></span>');}}
   $('tip').innerHTML=h?`<span>${h}</span>`:'';}
-function renderGo(){const ok=!busy&&S.selN!==null&&S.selC!==null&&S.scr==='battle';$('go').disabled=!ok;$('go').classList.toggle('ready',ok);}
+function renderGo(){const ok=!busy&&!S.lock&&S.selN!==null&&S.selC!==null&&S.scr==='battle',g=$('go');g.disabled=!ok;g.classList.toggle('ready',ok);g.textContent=S.lock?'대기':'공개';}
 function selUI(){D.querySelectorAll('#tiles .tile').forEach((t,i)=>t.setAttribute('aria-pressed',S.selN===i));D.querySelectorAll('#hand .hc').forEach((t,i)=>t.setAttribute('aria-pressed',S.selC===i));renderTip();renderGo();}
 function renderBattle(){const f=S.foe;
-  $('hud').innerHTML=hudHTML();$('bgi').style.filter=CHAPTERS[S.ch].bg;$('pSpr').innerHTML=sprite(HEROES[S.hero].spr);$('eSpr').innerHTML=sprite(f.k,f.small);$('eSpr').style.filter=f.fil||'';
+  $('hud').innerHTML=hudHTML();$('bgi').style.filter=CHAPTERS[S.ch].bg;$('pSpr').innerHTML=sprite(HEROES[S.hero].spr);$('eSpr').innerHTML=sprite(f.k,f.small,f.flip);$('eSpr').style.filter=f.fil||'';
   $('eU').classList.toggle('big',f.kind==='B');$('eName').textContent=f.name;$('eTrait').innerHTML=f.trait?f.trait.split(' · ').map(t=>`<i class="tg">${t}</i>`).join(''):'';
   setBars();renderIntent();renderClash();renderTiles(S.pn);renderChips(S.en);renderHand(S.phand);renderOrb();renderPiles();renderTip();renderGo();
 }
@@ -770,7 +827,7 @@ const eul=w=>w+(jong(w)?'을':'를');
 const relicRow=(r,start)=>`<div class="rget"><span class="relic big">${relicIcon(r)}</span><div><b>${start?eul(RL[r].n)+' 들고 시작':RL[r].n+' 획득'}</b><p>${RL[r].d}</p></div></div>`;
 const pickc=(id,act,i)=>`<${act?'button':'div'} class="pickc"${act?` data-act="${act}" data-i="${i}"`:''}>${cardHTML(id)}<span class="cap">${dL(card(id))}</span></${act?'button':'div'}>`;
 function screenHTML(k){
-  if(k==='title')return ['full ttl',`<div class="rbox"><h1 class="logo disp" aria-label="짭더스"><span class="stamp" aria-hidden="true">짭</span><span class="lw" aria-hidden="true">더</span><span class="lw" aria-hidden="true">스</span></h1><p class="msub">높은 숫자로 베고, 낮은 숫자로 막아라</p><button class="bigb" data-act="start">탑 오르기</button><div class="tlinks"><button class="ghost" data-act="tutorial">튜토리얼</button><button class="ghost" data-act="story">이야기</button><button class="ghost" data-act="rules">규칙</button></div></div>`];
+  if(k==='title')return ['full ttl',`<div class="rbox"><h1 class="logo disp" aria-label="짭더스"><span class="stamp" aria-hidden="true">짭</span><span class="lw" aria-hidden="true">더</span><span class="lw" aria-hidden="true">스</span></h1><p class="msub">높은 숫자로 베고, 낮은 숫자로 막아라</p><button class="bigb" data-act="start">탑 오르기</button><button class="bigb sm alt" data-act="versus">대전</button><div class="tlinks"><button class="ghost" data-act="tutorial">튜토리얼</button><button class="ghost" data-act="story">이야기</button><button class="ghost" data-act="rules">규칙</button></div></div>`];
   if(k==='select'){const h=S.pick,H=HEROES[h],cnt={};H.deck.forEach(id=>cnt[id]=(cnt[id]||0)+1);
     return ['full sel',`<div class="rbox wide"><h2 class="disp">누구로 오를까</h2><div class="hsel">${Object.entries(HEROES).map(([id,X])=>`<button class="hcard${id===h?' on':''}" data-act="hpick" data-h="${id}" style="--hc:${X.col}" aria-pressed="${id===h}"><svg class="spr" viewBox="0 0 100 120" aria-hidden="true">${sprite(X.spr)}</svg><b class="disp">${X.n}</b></button>`).join('')}</div>
 <div class="hinfo" style="--hc:${H.col}"><h3 class="disp">${H.n}</h3><p>${H.d}</p><p class="why">${HSTORY[h].why}</p><div class="hrow"><span class="hp">${HEART}${H.hp}</span>${relicRow(H.relic,1)}</div></div>
@@ -779,6 +836,21 @@ function screenHTML(k){
   if(k==='prologue'){const P=STORY[S.pg];return ['full prol',`<div class="pimg"><img class="pbg" src="assets/story/${P.img}.webp" onerror="this.onerror=null;this.src='assets/bg/${P.fb}.webp'" alt="" aria-hidden="true"><img class="pfg" src="assets/story/${P.img}.webp" onerror="this.onerror=null;this.src='assets/bg/${P.fb}.webp'" alt=""></div><div class="ptxt"><p>${P.t}</p><div class="pdots" aria-hidden="true">${STORY.map((_,i)=>`<i${i===S.pg?' class="on"':''}></i>`).join('')}</div><button class="bigb" data-act="pnext">${S.pg<STORY.length-1?'다음':'캐릭터 고르기'}</button><button class="ghost" data-act="pskip">건너뛰기</button></div>`];}
   if(k==='intro'){const H=HEROES[S.hero];return ['full chap',`<div class="rbox"><svg class="spr endspr" viewBox="0 0 100 120" aria-hidden="true">${sprite(H.spr)}</svg><p class="why">${HSTORY[S.hero].why}</p><p class="chs disp">${CHAPTERS[0].s}</p><h2 class="disp">${CHAPTERS[0].n}</h2><p class="story">${CSTORY[0]}</p><button class="bigb" data-act="enter">탑에 들어가기</button></div>`];}
   if(k==='tutdone')return ['full end',`<div class="rbox"><h2 class="disp">훈련 끝</h2><ul class="tsum"><li>이길 판에는 <b>큰 숫자</b>와 <b class="ta">빨간 공격력</b>, 질 판에는 <b>작은 숫자</b>와 <b class="td">파란 방어력</b>.</li><li>적의 숫자는 다 보여요. 내게 없는 숫자가 적의 패예요.</li><li>5턴이 지나면 세트가 끝나고 숫자를 새로 나눠요. 방어도도 그때 사라져요.</li><li>카드 아래쪽 특수 속성은 카드를 누르면 화면 가운데 줄에 설명이 나와요.</li></ul><button class="bigb" data-act="start">탑 오르기</button><button class="ghost" data-act="title">타이틀로</button></div>`];
+  if(k==='vs'||k==='vs2'){const two=k==='vs2',h=two?S.pick2:S.pick,st=S.vst||'menu',busyNet=st!=='menu';
+    const hs=`<div class="hsel">${Object.entries(HEROES).map(([id,X])=>`<button class="hcard${id===h?' on':''}" data-act="${two?'v2pick':'vhpick'}" data-h="${id}" style="--hc:${X.col}" aria-pressed="${id===h}"${busyNet?' disabled':''}><svg class="spr" viewBox="0 0 100 120" aria-hidden="true">${sprite(X.spr)}</svg><b class="disp">${X.n}</b><small>체력 ${vsHp(id)}</small></button>`).join('')}</div>`;
+    if(two)return ['full sel',`<div class="rbox wide"><p class="chs disp">같은 기기에서 둘이</p><h2 class="disp">2P 영웅</h2><p class="msub">1P는 ${HEROES[S.pick].n}. 2P가 쓸 영웅을 고르세요</p>${hs}<button class="bigb" data-act="vlstart">대전 시작</button><button class="ghost" data-act="versus">돌아가기</button></div>`];
+    let on;
+    if(st==='host')on=`<p class="msub">친구에게 이 코드를 알려 주세요</p><p class="vcode disp">${S.vcode}</p><p class="msub vwait">친구를 기다리는 중</p><button class="ghost" data-act="vcancel">취소</button>`;
+    else if(st==='join')on=`<p class="msub vwait">방 ${S.vcode}에 들어가는 중</p><button class="ghost" data-act="vcancel">취소</button>`;
+    else if(!NET.ready)on='<p class="msub vwait">온라인 연결 확인 중</p>';
+    else if(!NET.room)on='<p class="msub">지금은 온라인에 연결할 수 없어요. 온라인 대전은 Claude에서 이 게임을 공유받아 로그인한 사람끼리 할 수 있어요. 아래 같은 기기 대전은 언제든 돼요.</p>';
+    else on=`<div class="vrow"><button class="bigb sm" data-act="vhost">방 만들기</button></div><div class="vrow"><input id="vcode" class="vin" maxlength="4" placeholder="코드 4자리" autocomplete="off" spellcheck="false" aria-label="방 코드"><button class="bigb sm" data-act="vjoin">참가</button></div>`;
+    return ['full sel',`<div class="rbox wide"><h2 class="disp">대전</h2><p class="msub">둘이 숫자 결투로 겨뤄요. 유물 없이, 시작 덱에 전용 카드 4장을 더해 싸워요</p>${hs}${S.vmsg?`<p class="vmsg">${S.vmsg}</p>`:''}<div class="vbox"><h3 class="disp">온라인</h3>${on}</div><div class="vbox"><h3 class="disp">같은 기기에서 둘이</h3><p class="msub">한 화면을 번갈아 봐요. 위에서 고른 영웅이 1P예요</p><button class="bigb sm" data-act="vlocal"${busyNet?' disabled':''}>2P 영웅 고르기</button></div><button class="ghost" data-act="title">돌아가기</button></div>`];}
+  if(k==='pass'){const H=HEROES[S.hero];return ['full chap',`<div class="rbox"><svg class="spr endspr" viewBox="0 0 100 120" aria-hidden="true">${sprite(H.spr)}</svg><p class="chs disp">${S.vs.g?'2P':'1P'}</p><h2 class="disp">${H.n} 차례</h2><p class="msub">상대는 화면을 보지 마세요</p><button class="bigb" data-act="vpass">준비됐어요</button></div>`];}
+  if(k==='vsend'){const r=S.vres,V=S.vs,me=HEROES[S.hero].n,op=S.foe.name;let t,sub,spr=S.hero;
+    if(V.local){const wg=r==='win'?V.g:!V.g,wh=wg?V.gh:V.hh;if(r==='draw'){t='무승부';sub='둘 다 쓰러졌어요';}else{t=`${wg?'2P':'1P'} 승리!`;sub=`${iga(HEROES[wh].n)} 이겼어요`;spr=wh;}}
+    else{t={win:'승리!',lose:'패배',draw:'무승부',gone:'상대가 나갔어요',full:'방이 꽉 찼어요'}[r];sub={win:`상대 ${op}에게 이겼어요`,lose:`상대 ${op}에게 졌어요`,draw:'둘 다 쓰러졌어요',gone:'연결이 끊겼거나 상대가 대전을 그만뒀어요',full:'다른 사람이 먼저 들어왔어요'}[r];}
+    return ['full end',`<div class="rbox"><svg class="spr endspr" viewBox="0 0 100 120" aria-hidden="true">${sprite(HEROES[spr].spr)}</svg><h2 class="disp">${t}</h2><p class="msub">${sub}</p><button class="bigb" data-act="vagain">${V.local?'한 판 더':'대전 로비로'}</button><button class="ghost" data-act="title">타이틀로</button></div>`];}
   if(k==='map')return ['full map',mapHTML()];
   if(k==='reward'){const r=S.rw;return ['dim',`<div class="rbox"><h2 class="disp">${r.boss?'보스 격파!':'승리!'}</h2>${S.healed?`<p class="note">피의 잔: 체력 ${S.healed} 회복</p>`:''}${r.relic?relicRow(r.relic):''}<p class="msub">덱에 넣을 카드 1장을 고르세요</p><div class="rc">${r.cards.map((id,i)=>pickc(id,'rpick',i)).join('')}</div><button class="ghost" data-act="skip">건너뛰기</button></div>`];}
   if(k==='chapter'){const N=CHAPTERS[S.ch+1];return ['full chap',`<div class="rbox"><p class="msub">${CHAPTERS[S.ch].n} 돌파</p><p class="chs disp">${N.s}</p><h2 class="disp">${N.n}</h2><p class="story">${CSTORY[S.ch+1]}</p>${S.chHeal?`<p class="note">계단에서 숨을 돌려 체력 ${S.chHeal} 회복</p>`:''}<button class="bigb" data-act="nextch">계속 오르기</button></div>`];}
@@ -860,12 +932,12 @@ async function fx(e){const sp=s=>$(s+'Spr');
   else if(e.k==='float'){floatAt(sp(e.s),e.t,e.c);await wait(380);}
 }
 
-async function play(){
+async function play(fn){
   if(busy||S.scr!=='battle'||S.selN===null||S.selC===null)return;
   busy=true;renderGo();renderTip();if(S.tut)$('tut').hidden=true;
   const rc=R_(D.querySelector(`.hc[data-c="${S.selC}"] .card`)),rt=R_(D.querySelector(`#tiles [data-n="${S.selN}"]`));
   const chip=D.querySelector(`#echips [data-v="${S.ai.n}"]`),rch=R_(chip||$('eSpr')),rsp=R_($('eSpr'));
-  const I=step();
+  const I=fn?fn():step();
   renderHand(S.phand.slice(0,S.phand.length-I.drew));renderTiles(I.oldPn);renderChips(I.oldEn);
   $('intent').className='intent unk';$('intent').innerHTML='<b>!</b>';
   const cl=$('clash');cl.className='live';
@@ -882,13 +954,55 @@ async function play(){
   renderClash();renderPiles();setBars();
   if(I.drew){renderHand(S.phand);const dp=R_($('drawPile'));for(let i=0;i<I.drew;i++){const nc=D.querySelector(`.hc[data-c="${S.phand.length-I.drew+i}"] .card`);fly(nc,dp,{rot:-40,op:0,d:420,delay:i*110});}await wait(420+(I.drew-1)*110);}
   renderPiles();
+  if(S.vs&&I.end){const fall=k=>$(k).animate([{transform:'none',opacity:1},{transform:'translateY(14px) scale(.9)',opacity:0}],{duration:Math.max(1,800*T),fill:'forwards'});
+    if(I.end!=='lose')fall('eSpr');if(I.end!=='win')fall('pSpr');
+    await banner(I.end==='draw'?'무승부':S.vs.local?`${HEROES[I.end==='win'?S.hero:S.foe.hero].n} 승리!`:I.end==='win'?'승리!':'패배',I.end==='lose'&&!S.vs.local?'#ff5a4a':'#7ddc8a');busy=false;vsEnd(I.end);return;}
   if(I.end==='win'&&S.tut){$('eSpr').animate([{opacity:1},{opacity:0}],{duration:Math.max(1,700*T),fill:'forwards'});await banner('훈련 끝','#7ddc8a');S.tut=null;busy=false;$('tut').hidden=true;gate(()=>{S.scr='tutdone';renderAll();});return;}
   if(I.end==='win'){$('eSpr').animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(14px) scale(.9)'}],{duration:Math.max(1,800*T),fill:'forwards'});await banner('승리!','#7ddc8a');endFight();busy=false;renderAll();return;}
   if(I.end==='lose'){$('pSpr').animate([{transform:'none',opacity:1},{transform:'rotate(-70deg) translateY(20px)',opacity:.3}],{duration:Math.max(1,900*T),fill:'forwards'});await banner('쓰러졌다','#ff5a4a');S.scr='over';busy=false;renderAll();return;}
   if(I.ns){await banner(`세트 ${S.set}`,'#e8c66a');renderTiles(S.pn);renderChips(S.en);setBars();dealAnim();}
   renderOrb();renderIntent();if(S.showIntent)popIntent();
-  busy=false;renderTip();renderGo();if(S.tut)tutNext();
+  busy=false;renderTip();renderGo();if(S.tut)tutNext();if(S.vs)vsAfter();
 }
+/* ===== 대전 진행·연결 =====
+   온라인: Claude 아티팩트의 room 기능. 'jjd-코드' 방에 들어가 presence(내 상태 한 덩어리)만 주고받음:
+   {app:'jjd', r:'h'|'g', hero, seed(방장), opp(방장이 고른 손님 peer), k(몇 번째 턴), n, c(고른 숫자·손패 번호), quit}
+   받은 값은 전부 믿지 않고 검사(영웅 이름, 숫자가 상대 숫자에 있는지, 손패 번호 범위). 같은 기기: S.vs.local, 고른 걸 S.vs.first에 두고 화면을 뒤집어 넘김 */
+const NET={room:null,ready:false,nr:null,role:null,opp:null,op:null,un:[],tm:0,gone:0};
+const own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
+async function netRoom(){if(!NET.ready){try{NET.room=W.claude&&W.claude.use?await W.claude.use('room'):null;}catch(e){NET.room=null;}NET.ready=true;}return NET.room;}
+function netLeave(){clearTimeout(NET.tm);clearTimeout(NET.gone);NET.un.forEach(f=>{try{f();}catch(e){}});NET.un=[];const nr=NET.nr;NET.nr=null;NET.opp=null;NET.op=null;NET.role=null;
+  if(nr){nr.presence({quit:1}).catch(()=>{}).finally(()=>nr.leave().catch(()=>{}));}}
+function lobbyMsg(m){netLeave();if(S.scr!=='vs')return;S.vst='menu';S.vmsg=m;renderScreen();}
+const genCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+async function netJoin(code,role){NET.role=role;NET.seed=role==='h'?(Math.random()*2**32)|0:null;
+  let nr;try{nr=await NET.room.join('jjd-'+code.toLowerCase());}catch(e){lobbyMsg(e&&e.code==='not_permitted'?'이 화면에서는 온라인 방을 쓸 수 없어요':'방에 들어가지 못했어요. 잠시 뒤 다시 해 보세요');return;}
+  if(S.scr!=='vs'||S.vcode!==code){nr.leave().catch(()=>{});return;}
+  NET.nr=nr;NET.un.push(nr.onPeers(onNetPeers,()=>{if(S.vs&&!S.vs.local&&S.scr==='battle')vsEnd('gone');else lobbyMsg('연결이 끊겼어요');}));
+  nr.presence({app:'jjd',r:role,hero:S.pick,seed:NET.seed,k:null,n:null,c:null,opp:null,quit:null}).catch(()=>lobbyMsg('연결이 끊겼어요'));
+  if(role==='g')NET.tm=setTimeout(()=>{if(!NET.opp)lobbyMsg(`${code} 방을 찾지 못했어요. 코드를 확인해 주세요`);},12000);}
+function onNetPeers(ch){const nr=NET.nr;if(!nr)return;const me=ch.peers.find(p=>p.sameTab),ps=ch.peers.filter(p=>!p.isMe&&p.presence&&p.presence.app==='jjd');
+  if(!NET.opp){if(S.scr!=='vs')return;
+    if(NET.role==='h'){const g=ps.find(p=>p.presence.r==='g'&&own(HEROES,p.presence.hero)&&!p.presence.quit);if(g){NET.opp=g.peer;nr.presence({opp:g.peer});vsGo(NET.seed,S.pick,g.presence.hero,false);}}
+    else{const h=ps.find(p=>p.presence.r==='h'&&own(HEROES,p.presence.hero)&&Number.isInteger(p.presence.seed)&&!p.presence.quit);
+      if(h){if(h.presence.opp&&me&&h.presence.opp!==me.peer){lobbyMsg('방이 꽉 찼어요');return;}clearTimeout(NET.tm);NET.opp=h.peer;vsGo(h.presence.seed,h.presence.hero,S.pick,true);}}
+    return;}
+  const o=ps.find(p=>p.peer===NET.opp);
+  if(!o){if(ch.left.some(p=>p.peer===NET.opp)&&!NET.gone)NET.gone=setTimeout(()=>{if(S.vs&&!S.vs.local&&['battle','pass'].includes(S.scr)&&!busy)vsEnd('gone');else NET.gone=0;},10000);return;}
+  clearTimeout(NET.gone);NET.gone=0;const P=o.presence;
+  if(P.quit){if(S.vs&&S.scr==='battle'&&!busy)vsEnd('gone');return;}
+  if(NET.role==='g'&&P.opp&&me&&P.opp!==me.peer){if(S.vs&&S.scr==='battle'&&!busy)vsEnd('full');return;}
+  if(S.vs&&P.k===S.vs.k&&Number.isInteger(P.n)&&S.en.includes(P.n)&&Number.isInteger(P.c)&&P.c>=0&&P.c<S.ehand.length){const had=NET.op;NET.op={n:P.n,c:P.c};if(!had&&!busy){renderIntent();renderTip();}vsTry();}}
+function vsGo(seed,hh,gh,guest){const code=S.vcode;S.vmsg='';
+  gate(()=>{vsStart(seed,hh,gh,{code});if(guest)S=mirror(S);introPrep();},{boss:true,h:`<small>대전 · ${code}</small><b>${HEROES[guest?gh:hh].n} 대 ${HEROES[guest?hh:gh].n}</b>`},()=>intro(true));}
+function vsLock(){if(!S.vs||busy||S.lock||S.selN===null||S.selC===null||S.scr!=='battle')return;const mp={n:S.pn[S.selN],c:S.selC};
+  if(S.vs.local){if(!S.vs.first){S=mirror(S);S.vs.first=mp;S.scr='pass';renderScreen();}else{const op=S.vs.first;S.vs.first=null;runVs(mp,op);}return;}
+  if(!NET.nr)return;S.lock=mp;NET.nr.presence({k:S.vs.k,n:mp.n,c:mp.c}).catch(()=>{});selUI();renderTip();vsTry();}
+function vsTry(){if(!S.vs||S.vs.local||busy||!S.lock||!NET.op||S.scr!=='battle')return;const mp=S.lock,op=NET.op;S.lock=null;NET.op=null;runVs(mp,op);}
+function runVs(mp,op){S.selN=S.pn.indexOf(mp.n);S.selC=mp.c;S.ai={n:op.n,hi:op.c,id:S.ehand[op.c]};play(()=>vsStep(mp,op));}
+function vsAfter(){if(S.vs.local){S.scr='pass';renderScreen();}else vsTry();}
+function vsEnd(r){S.vres=r;S.lock=null;if(!S.vs.local)netLeave();gate(()=>{S.scr='vsend';renderAll();});}
+function toLobby(m){netLeave();const pk=(S.vs&&(S.vs.local?S.vs.hh:S.hero))||S.pick||'knight';gate(()=>{S={scr:'vs',pick:pk,vst:'menu',vmsg:m||'',modal:null};renderAll();netRoom().then(()=>{if(S.scr==='vs'&&S.vst==='menu')renderScreen();});});}
 function introPrep(){busy=true;renderAll();D.querySelectorAll('#hand .card,#tiles .tile,#echips .chip,#pSpr,#eSpr').forEach(x=>x.style.visibility='hidden');}
 async function intro(viaGate){
   busy=true;if(!viaGate)renderAll();D.querySelectorAll('#pSpr,#eSpr').forEach(x=>x.style.visibility='');['pSpr','eSpr'].forEach(k=>$(k).getAnimations&&$(k).getAnimations().forEach(a=>a.cancel()));
@@ -954,6 +1068,9 @@ function enter(k){
   else if(k==='intro'){stag('#screen .endspr,#screen .why,#screen .chs,#screen h2,#screen .story,#screen .bigb',RISE,{gap:140});}
   else if(k==='tutdone'){stag('#screen h2,#screen .tsum li,#screen .rbox>button',RISE,{gap:110});}
   else if(k==='select'){stag('#screen .hcard',RISE,{gap:70});stag('#screen .hinfo,#screen .sel .msub',[{opacity:0},{opacity:1}],{at:250});stag('#screen .sdeck .pickc',[{transform:'translateY(18px) rotateY(80deg)',opacity:0},{transform:'none',opacity:1}],{at:300,gap:50});}
+  else if(k==='vs'||k==='vs2'){stag('#screen .hcard',RISE,{gap:60});stag('#screen .vbox',RISE,{at:200,gap:100});}
+  else if(k==='pass'){stag('#screen .endspr,#screen .chs,#screen h2,#screen .msub,#screen .bigb',RISE,{gap:90});}
+  else if(k==='vsend'){ani($('screen'),[{opacity:0},{opacity:1}],{d:500});stag('#screen .endspr,#screen h2,#screen .msub,#screen .rbox button',RISE,{at:200,gap:110});}
   else if(k==='map'){const rows=[...D.querySelectorAll('#screen .node')];rows.forEach(n=>{const r=+n.dataset.k.split('-')[0];ani(n,[{transform:'translate(-50%,-50%) scale(0)'},{transform:'translate(-50%,-50%) scale(1.15)',offset:.7},{transform:'translate(-50%,-50%)'}],{d:340,delay:120+r*70,e:'ease-out',fill:'backwards'});});
     ani(D.querySelector('#screen .ml'),[{opacity:0},{opacity:1}],{d:500,delay:250,fill:'backwards'});}
   else if(k==='reward'){ani(D.querySelector('#screen h2'),[{transform:'scale(1.8)',opacity:0},{transform:'none',opacity:1}],{d:300,e:'cubic-bezier(.3,1.4,.5,1)'});
@@ -979,10 +1096,22 @@ function seen(k,check){try{if(check)return localStorage.getItem('jjd_'+k)==='1';
 function storyAnim(){ani(D.querySelector('#screen .pimg .pfg'),[{opacity:0,transform:'scale(1.06)'},{opacity:1,transform:'none'}],{d:600});ani(D.querySelector('#screen .ptxt p'),RISE,{d:420,delay:150,fill:'backwards'});}
 D.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
-  if(b.dataset.n!==undefined){if(busy)return;const i=+b.dataset.n;if(S.tut){if(!tutAllow('n',i)||S.selN===i)return;S.selN=i;selUI();tutNext();return;}S.selN=S.selN===i?null:i;selUI();return;}
-  if(b.dataset.c!==undefined){if(busy)return;const i=+b.dataset.c;if(S.tut){if(!tutAllow('c',i)||S.selC===i)return;S.selC=i;selUI();tutNext();return;}S.selC=S.selC===i?null:i;selUI();return;}
+  if(b.dataset.n!==undefined){if(busy||S.lock)return;const i=+b.dataset.n;if(S.tut){if(!tutAllow('n',i)||S.selN===i)return;S.selN=i;selUI();tutNext();return;}S.selN=S.selN===i?null:i;selUI();return;}
+  if(b.dataset.c!==undefined){if(busy||S.lock)return;const i=+b.dataset.c;if(S.tut){if(!tutAllow('c',i)||S.selC===i)return;S.selC=i;selUI();tutNext();return;}S.selC=S.selC===i?null:i;selUI();return;}
   const a=b.dataset.act;
-  if(a==='go'){if(S.tut&&!tutAllow('go'))return;play();}
+  if(a==='go'){if(S.vs){vsLock();return;}if(S.tut&&!tutAllow('go'))return;play();}
+  else if(a==='versus')toLobby();
+  else if(a==='vhpick'||a==='v2pick'){const k=a==='vhpick'?'pick':'pick2';if(S[k]===b.dataset.h||S.vst&&S.vst!=='menu')return;S[k]=b.dataset.h;const y=$('screen').scrollTop,cd=$('vcode')?.value;renderScreen();$('screen').scrollTop=y;if(cd&&$('vcode'))$('vcode').value=cd;
+    ani(D.querySelector('#screen .hcard.on .spr'),[{transform:'none'},{transform:'translateY(-14px) scale(1.04)',offset:.4},{transform:'none'}],{d:360,e:'ease-out'});}
+  else if(a==='vhost'){if(!NET.room||S.vst!=='menu')return;S.vst='host';S.vcode=genCode();S.vmsg='';renderScreen();netJoin(S.vcode,'h');}
+  else if(a==='vjoin'){if(!NET.room||S.vst!=='menu')return;const cd=($('vcode')?.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(!/^[A-Z0-9]{4}$/.test(cd)){S.vmsg='코드 4자리를 넣어 주세요';renderScreen();$('vcode')?.focus();return;}S.vst='join';S.vcode=cd;S.vmsg='';renderScreen();netJoin(cd,'g');}
+  else if(a==='vcancel'){lobbyMsg('');}
+  else if(a==='vlocal'){if(S.vst&&S.vst!=='menu')return;S.scr='vs2';S.pick2=S.pick2||Object.keys(HEROES).find(h=>h!==S.pick);renderAll();}
+  else if(a==='vlstart'){const a1=S.pick,a2=S.pick2;gate(()=>{vsStart((Math.random()*2**32)|0,a1,a2,{local:1});S.vs.intro=1;S.scr='pass';renderAll();});}
+  else if(a==='vpass'){S.scr='battle';if(S.vs.intro){S.vs.intro=0;gate(()=>introPrep(),{boss:true,h:`<small>같은 기기 대전</small><b>${HEROES[S.vs.hh].n} 대 ${HEROES[S.vs.gh].n}</b>`},()=>intro(true));}else{$('screen').hidden=true;renderAll();ani($('ctl'),RISE,{d:300});ani($('hand'),RISE,{d:360});}}
+  else if(a==='vagain'){if(S.vs.local){const a1=S.vs.hh,a2=S.vs.gh;gate(()=>{vsStart((Math.random()*2**32)|0,a1,a2,{local:1});S.vs.intro=1;S.scr='pass';renderAll();});}else toLobby();}
+  else if(a==='vsquit'){if(busy)return;if(S.vs.local)toLobby();else{netLeave();S.vres='quit';toLobby('대전을 그만뒀어요');}}
   else if(a==='tnext')tutNext();
   else if(a==='tquit'){if(busy)return;S.tut=null;$('tut').hidden=true;gate(()=>{S={scr:'title',modal:null};renderAll();});}
   else if(a==='tutorial'){gate(()=>{newTutorial();introPrep();},{boss:false,h:'<small>훈련장</small><b>훈련 교관</b>'},()=>intro(true));}
@@ -995,7 +1124,7 @@ D.addEventListener('click',ev=>{
     const sp=D.querySelector('#screen .hcard.on .spr');ani(sp,[{transform:'none'},{transform:'translateY(-14px) scale(1.04)',offset:.4},{transform:'none'}],{d:360,e:'ease-out'});
     stag('#screen .hinfo',[{opacity:.2},{opacity:1}],{d:250});stag('#screen .sdeck .pickc',[{transform:'rotateY(90deg)'},{transform:'none'}],{gap:45,d:260});}
   else if(a==='go-run'){const pk=S.pick;gate(()=>{newRun(pk);S.scr='intro';renderAll();});}
-  else if(a==='title'){gate(()=>{S={scr:'title'};S.modal=null;renderAll();});}
+  else if(a==='title'){netLeave();gate(()=>{S={scr:'title'};S.modal=null;renderAll();});}
   else if(a==='node'){const k=b.dataset.k;if(!gating&&avail().includes(k)){const t=S.map[+k.split('-')[0]][+k.split('-')[1]];
     b.classList.remove('av');ani(b,[{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(1.35)'},{transform:'translate(-50%,-50%) scale(1.2)'}],{d:220,fill:'forwards'});
     const r=+k.split('-')[0];let cap=null;
@@ -1014,16 +1143,31 @@ D.addEventListener('click',ev=>{
   else if(a==='rules'){S.modal='rules';renderModal();}
   else if(a==='close'){S.modal=null;renderModal();}
   else if(a==='relics'){S.modal='relics';renderModal();}
+  else if(a==='intent'&&S.vs){toast('상대가 고른 행동은 숨겨져 있어요. 간파 카드를 쓴 다음 턴에는 상대가 먼저 고르면 그 카드가 보여요.');}
   else if(a==='intent'){toast(S.showIntent&&S.ai?`적의 다음 행동은 <b>${card(S.ai.id).n}</b><br>${dL(card(S.ai.id))}`:'적의 다음 행동은 숨겨져 있어요. 간파 카드나 렌즈로 볼 수 있어요.');}
 });
-D.addEventListener('keydown',e=>{if(S.scr!=='battle'||busy||S.modal||S.tut)return;const k=e.key.toLowerCase();
+D.addEventListener('keydown',e=>{if(S.scr==='vs'&&e.key==='Enter'&&e.target.id==='vcode'){D.querySelector('[data-act=vjoin]')?.click();return;}if(S.scr!=='battle'||busy||S.modal||S.tut||S.lock)return;const k=e.key.toLowerCase();
   if(k>='1'&&k<='5'){const i=+k-1;if(i<S.pn.length){S.selN=S.selN===i?null:i;selUI();}}
   else if(k.length===1&&'qwerty'.includes(k)){const i='qwerty'.indexOf(k);if(i<S.phand.length){S.selC=S.selC===i?null:i;selUI();}}
-  else if(k==='enter')play();});
+  else if(k==='enter')S.vs?vsLock():play();});
 
-function start(d){S=d&&d.scr&&(d.scr==='title'||d.scr==='select'||(d.p&&d.hero))?d:{scr:'title'};if(S.modal===undefined)S.modal=null;busy=false;renderAll();}
+/* ===== 시작 로딩 ===== 쓰는 그림을 전부 미리 받아 디코드해 둠(KEEP이 붙잡아 캐시에 남김). 폰트 4개도 같이. 20초 넘으면 그냥 시작 */
+const KEEP=[];
+function assetList(){const s=new Set(),A=(d,k)=>s.add(`assets/${d}/${k}.webp`);
+  Object.keys(CH).forEach(k=>A('chars',k));Object.values(C).forEach(c=>c.art&&A('cards',c.art));A('cards','chest');
+  Object.keys(RL).forEach(k=>A('relics',k));'FERTB'.split('').forEach(k=>A('nodes',k));['hall','castle','parchment','campfire'].forEach(k=>A('bg',k));
+  STORY.forEach(p=>A('story',p.img));Object.keys(HEROES).forEach(h=>A('story','end_'+h));
+  [...Object.values(HEROES).map(h=>h.spr),...CHAPTERS.map(c=>FOES[c.boss].k),'drill'].forEach(k=>A('busts',k));
+  return [...s];}
+function preload(){const L=assetList(),F=D.fonts?[['NdDisplay',700],['NdUI',500],['NdText',600],['NdText',700]]:[],tot=L.length+F.length;let n=0;
+  const tick=()=>{n++;const p=Math.round(n/tot*100);$('bootBar').style.width=p+'%';$('bootTxt').textContent=`그림 불러오는 중 ${p}%`;};
+  const img=src=>new Promise(r=>{const i=new Image();KEEP.push(i);i.onload=()=>(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(r);i.onerror=r;i.src=src;}).then(tick);
+  const all=Promise.all([...L.map(img),...F.map(([f,w])=>D.fonts.load(`${w} 20px ${f}`,'짭더스').catch(()=>{}).then(tick))]);
+  return Promise.race([all,new Promise(r=>setTimeout(r,20000))]).then(()=>{const b=$('boot');return ani(b,[{opacity:1},{opacity:0}],{d:280,fill:'forwards'}).then(()=>b.remove());});}
+const booted=W.__SIM?null:preload();
+function start(d){S=d&&d.scr&&!d.vs&&(d.scr==='title'||d.scr==='select'||(d.p&&d.hero))?d:{scr:'title'};if(S.modal===undefined)S.modal=null;busy=false;renderAll();}
 W.claude?.hot?.snapshot?.(()=>S);
-if(!W.__SIM){W.claude?.hot?.ready?W.claude.hot.ready(start):start(W.claude?.hot?.data??{});}
+if(!W.__SIM){const go=d=>booted.then(()=>start(d));W.claude?.hot?.ready?W.claude.hot.ready(go):go(W.claude?.hot?.data??{});}
 }
 </script>
 </body>
