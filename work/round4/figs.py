@@ -85,8 +85,15 @@ def ab_scene(name, mid):
     ax.set_xlim(-0.45, 4.65); ax.set_ylim(-0.1, 1.3); save(fig, name)
 
 def r4_07(): ab_scene('r4_07', '음원')
-def r4_18(): ab_scene('r4_18', 'S')
-
+# 18. 관찰자 A(u) → 음원 S(v) → 벽
+def r4_18():
+    fig, ax = new(3.6, 1.3)
+    ax.plot([-0.4, 4.5], [0, 0], 'k', lw=1.2)
+    detector(ax, 0.1, 0, 0.95, 'A'); arrow(ax, 0.35, 0.55, 0.95, 0.55, ms=8, lw=0.9); T(ax, 0.65, 0.75, M('u'), fontsize=10)
+    speaker(ax, 1.95, 0.5, s=0.55); T(ax, 1.9, 1.05, 'S', fontsize=9)
+    arrow(ax, 2.4, 0.5, 3.1, 0.5, ms=9); T(ax, 2.75, 0.7, M('v'), fontsize=10)
+    ax.add_patch(Rectangle((4.0, 0), 0.2, 1.2, fc='white', ec='k', hatch='////', lw=0.7)); T(ax, 3.85, 1.05, '벽', fontsize=8.5, ha='right')
+    ax.set_xlim(-0.45, 4.55); ax.set_ylim(-0.1, 1.3); save(fig, 'r4_18')
 # 8. 원점을 지나는 직선
 def r4_08():
     fig, ax = new(2.3, 2.1, eq=False)
@@ -114,9 +121,20 @@ def r4_10():
 
 def r4_11(): pv_fig('r4_11', lambda ax: iso_v_adiab(ax, 122.208, 95, 45, V1=1.1, top=2.7), xmax=2.8, w=2.3)
 
+# 12. 부피–절대 온도: A(T0,V0)→B(2T0,V0)→C(6T0,3V0)→D(3T0,3V0)→A, B→C·D→A 연장선은 원점
 def r4_12():
-    vt_rect('r4_12', VL=0.75, VH=0.75 * math.e, TL=2.2, TH=2.75, h=2.0)
-
+    fig, ax = new(2.5, 2.2, eq=False)
+    sx, sy = 0.58, 0.85
+    axes(ax, 4.0, 3.2, '', '부피'); T(ax, 4.05, 0, '절대 온도', fontsize=9, ha='left')
+    A, B, C, D = (1 * sx, 1 * sy), (2 * sx, 1 * sy), (6 * sx, 3 * sy), (3 * sx, 3 * sy)
+    dashed(ax, [0, B[0]], [0, B[1]], c='0.5'); dashed(ax, [0, A[0]], [0, A[1]], c='0.5')
+    seg(ax, *A, *B, frac=0.6); seg(ax, *B, *C, frac=0.55); seg(ax, *C, *D, frac=0.55); seg(ax, *D, *A, frac=0.55)
+    pts(ax, dict(A=(*A, -0.17, 0.08), B=(*B, 0.15, -0.13), C=(*C, 0.15, 0.1), D=(*D, -0.05, 0.17)))
+    for x, l in ((1, 'T_0'), (2, '2T_0'), (3, '3T_0'), (6, '6T_0')):
+        dashed(ax, [x * sx] * 2, [0, (1 if x <= 2 else 3) * sy], c='0.7', lw=0.5); lab_x(ax, x * sx, l, fs=7.5)
+    dashed(ax, [0, A[0]], [sy, sy], c='0.7', lw=0.5); dashed(ax, [0, D[0]], [3 * sy, 3 * sy], c='0.7', lw=0.5)
+    lab_y(ax, sy, 'V_0'); lab_y(ax, 3 * sy, '3V_0')
+    ax.set_xlim(-0.55, 5.0); ax.set_ylim(-0.45, 3.25); save(fig, 'r4_12')
 def r4_13(): pv_fig('r4_13', lambda ax: two_iso(ax, math.e, 5 / 7, V1=0.75, Th=2.55, roman=False, labels='ABCD'))
 def r4_15(): pv_fig('r4_15', lambda ax: carnot(ax, VA=0.5, PA=2.8, VB=1.3, ratio=5 / 8), xmax=3.3)
 
@@ -144,16 +162,21 @@ def r4_19():
         a.set_xlim(-0.75, 4.2); a.set_ylim(-0.3, 0.6)
     save(fig, 'r4_19')
 
-# 20. 서로 멀어지는 경찰차와 철수
+# 20. (가) 서로 다가감, (나) 지나친 뒤 멀어짐
 def r4_20():
-    fig, ax = new(3.8, 1.2)
-    ax.plot([-0.2, 5.4], [0, 0], 'k', lw=1.1)
-    car(ax, 0.6, 0, 1.0, '경찰차', siren=True, right=False)
-    arrow(ax, 1.0, 1.0, 0.35, 1.0, ms=8, lw=0.9); T(ax, 0.15, 1.0, M('\\frac{1}{10}v'), fontsize=9, ha='right')
-    bike(ax, 3.6)
-    arrow(ax, 4.45, 0.6, 5.1, 0.6, ms=8, lw=0.9); T(ax, 4.78, 0.86, M('\\frac{1}{15}v'), fontsize=9)
-    ax.set_xlim(-0.6, 5.45); ax.set_ylim(-0.1, 1.25); save(fig, 'r4_20')
-
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.6, 2.4))
+    for ax, lab, approach in ((a1, '(가)', True), (a2, '(나)', False)):
+        ax.set_axis_off(); ax.set_aspect('equal')
+        ax.plot([-0.2, 5.6], [0, 0], 'k', lw=1.1)
+        if approach:
+            car(ax, 0.3, 0, 1.0, '경찰차', siren=True, right=True); arrow(ax, 0.6, 0.98, 1.25, 0.98, ms=8, lw=0.9)
+            car(ax, 3.7, 0, 1.0, '철수', right=False); arrow(ax, 4.9, 0.98, 4.25, 0.98, ms=8, lw=0.9)
+        else:
+            car(ax, 0.3, 0, 1.0, '철수', right=False); arrow(ax, 1.15, 0.98, 0.5, 0.98, ms=8, lw=0.9)
+            car(ax, 3.7, 0, 1.0, '경찰차', siren=True, right=True); arrow(ax, 4.0, 0.98, 4.65, 0.98, ms=8, lw=0.9)
+        T(ax, -0.35, 0.4, lab, fontsize=9.5, ha='right')
+        ax.set_xlim(-0.9, 5.65); ax.set_ylim(-0.1, 1.15)
+    save(fig, 'r4_20')
 # 21. 두 용수철 진자 + 운동 에너지–위치 그래프
 def r4_21():
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(4.5, 1.9), gridspec_kw={'width_ratios': [1, 1.3]})

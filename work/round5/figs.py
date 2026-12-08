@@ -85,8 +85,7 @@ def r5_11():
     P = (-0.875, math.sqrt(1.25 ** 2 - 0.125 ** 2)); Q = (0.0, -math.sqrt(1.75 ** 2 - 1.0))
     interference('r5_11', P=P, Q=Q)
 
-def r5_12(): pv_fig('r5_12', lambda ax: otto(ax, 0.7, 2.5), xmax=2.6, w=2.2)
-
+def r5_12(): pv_fig('r5_12', lambda ax: otto(ax, 5 / 8, 4, PB=2.9), xmax=2.8, w=2.3)
 # 13. 부피–절대 온도: A(T0,V0) → B(3T0,3V0) → C(T0,3V0) → A
 def r5_13():
     fig, ax = new(2.4, 2.2, eq=False)
@@ -121,8 +120,22 @@ def r5_19():
         dashed(ax, [0.75, 0.75], [0, 0.7], c='0.6', lw=0.5)
     pv_fig('r5_19', d, xmax=3.2)
 
-def r5_20(): pv_fig('r5_20', lambda ax: iso_p(ax, 1.3726, 2.2072, span=2.9), xmax=3.3, w=2.4)
-
+# 20. 고정 칸막이(열 전달)로 나뉜 A(부피 일정) | B(자유 단열 피스톤, 압력 일정)
+def r5_20():
+    fig, ax = new(3.4, 1.55)
+    h = 1.2
+    ax.add_patch(Rectangle((-0.15, -0.15), 3.55, 0.15, fc='white', ec='k', hatch='////', lw=0.6))
+    ax.add_patch(Rectangle((-0.15, h), 3.55, 0.15, fc='white', ec='k', hatch='////', lw=0.6))
+    ax.add_patch(Rectangle((-0.15, 0), 0.15, h, fc='white', ec='k', hatch='////', lw=0.6))
+    ax.plot([0, 3.4], [0, 0], 'k', lw=1.2); ax.plot([0, 3.4], [h, h], 'k', lw=1.2); ax.plot([0, 0], [0, h], 'k', lw=1.2)
+    ax.add_patch(Rectangle((1.5, 0), 0.08, h, fc='k', ec='k'))
+    xp = 2.75; ax.add_patch(Rectangle((xp, 0.0), 0.18, h, fc='0.6', ec='k', lw=0.8))
+    gasdots(ax, 0, 0, 1.5, h, n=12, seed=2); gasdots(ax, 1.58, 0, xp - 1.58, h, n=16, seed=7)
+    T(ax, 0.75, 0.6, 'A', fontsize=11, bbox=WB); T(ax, 2.15, 0.6, 'B', fontsize=11, bbox=WB)
+    T(ax, 1.54, -0.42, '고정된 칸막이(열 전달)', fontsize=6.8)
+    T(ax, xp + 0.09, h + 0.45, '단열 피스톤', fontsize=7); arrow(ax, xp + 0.09, h + 0.33, xp + 0.09, h + 0.05, ms=6, lw=0.7)
+    T(ax, 3.45, 0.6, '대기', fontsize=7.5, ha='left')
+    ax.set_xlim(-0.3, 3.95); ax.set_ylim(-0.6, 1.85); save(fig, 'r5_20')
 # 21. 용수철 진자 + 속도–위치 타원
 def r5_21():
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(4.5, 1.8), gridspec_kw={'width_ratios': [1, 1.25]})

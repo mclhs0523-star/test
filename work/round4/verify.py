@@ -42,17 +42,9 @@ for _ in range(200):
 xD = lo; TA = xD + 95 / 1.5; r11 = (TA / xD) ** 1.5
 print('   11 nR T_D=%.3f, V2/V1=%.4f, TB-TD=%.3f' % (xD, r11, TA + 30 - xD))
 chk('11 CD', 1.5 * (TA + 30 - xD), 140)
-# 12
-Th_Tl = F(10, 8); nRTl = F(3) / (F(3, 2) * (Th_Tl - 1)); lnr = 8 / nRTl
-chk('12 nRTl', nRTl, 8); chk('12 lnr', lnr, 1)
-chk('12 e', F(13 - 11, 13), F(2, 13))
-print('   12 PB/PD = (5/4)e = %.4f' % (1.25 * math.e))
 # 13
 x = F(2) * 5 - 7; chk('13 x', x, 3)
 r = F(7, 5); nRTl = 3 / (F(3, 2) * (r - 1)); chk('13 nRTl', nRTl, 5); chk('13 lnr', 5 / nRTl, 1)
-# 14
-e = F(8, 40); xB = 9 / (F(3, 2) * e); yC = 50 * F(5, 2) * e
-chk('14 x', xB, 30); chk('14 y', yC, 25); chk('14 ratio', (50 - yC) / (xB - 9), F(25, 21))
 # 15
 Qin = 90 / F(3, 8); chk('15 Qin', Qin, 240); chk('15 Qout', Qin - 90, 150)
 # 16
@@ -62,14 +54,10 @@ chk('16 eA', eA, F(3, 8)); chk('16 W0', W0, F(10, 3)); chk('16 ratio', (W0 + 10)
 vs = F(1, 9); fA = F(5, 4); fB = F(1)
 chk('17 ratio', (1 + vs) / (1 - vs), fA / fB)
 f = fA * (1 - vs); chk('17 f', f, F(10, 9)); chk('17 fB', f / (1 + vs), fB)
-# 18
-v = F(3, 13); chk('18 ratio', (1 - v) / (1 + v), F(5, 8)); chk('18 lamA', 1 + v, F(16, 13))
 # 19
 Vv = (3 + math.sqrt(73)) / 2
 lhs = (Vv - 1) / (Vv - 3); rhs = (Vv + 2) / (Vv + 1)
 chk('19 3f/2f', lhs / rhs, 1.5)
-# 20
-chk('20 lam', 1 + F(1, 10), F(11, 10)); chk('20 f', (1 - F(1, 15)) / (1 + F(1, 10)), F(28, 33))
 # 21
 E0 = F(1); d = F(1); kA = 2 * 4 * E0 / d ** 2; kB = 2 * E0 / (2 * d) ** 2
 chk('21 kA/kB', kA / kB, 16); chk('21 TB/TA', math.sqrt(4 * kA / kB), 8); chk('21 U', F(1, 2) * kB * d ** 2, F(1, 4))
@@ -81,4 +69,20 @@ chk('22 v', math.sqrt((0.18 - 0.5 * k * 0.06 ** 2) * 2 / m), 3 * math.sqrt(3) / 
 lam = 2 * (60 - 20) / 100; chk('23 v', 425 * lam, 340); chk('23 L1', lam / 4 * 100, 20)
 # 24
 WA = F(1, 3); WB = F(2, 9) * F(2, 3); chk('24', WA + WB, F(13, 27))
+# --- 고난도 재구성 12, 14, 18, 20 ---
+# 12: 압력 P0,2P0,2P0,P0 / 부피 V0,V0,3V0,3V0 (P0V0 단위)
+PV = {'A': F(1), 'B': F(2), 'C': F(6), 'D': F(3)}
+Q_AB = F(3, 2) * (PV['B'] - PV['A']); Q_BC = F(5, 2) * 2 * 2; Q_CD = F(3, 2) * (PV['D'] - PV['C']); Q_DA = F(5, 2) * 1 * (-2)
+chk('12 sumQ=W', Q_AB + Q_BC + Q_CD + Q_DA, 2 * 2 - 1 * 2)
+chk('12 e', 2 / (Q_AB + Q_BC), F(4, 23)); chk('12 out', -(Q_CD + Q_DA), F(19, 2))
+chk('12 B on line', F(2) / F(1), F(6) / F(3))   # B(2T0,V0), C(6T0,3V0): V/T 일정
+chk('12 D on line', F(1) / F(1), F(3) / F(3))   # A(T0,V0), D(3T0,3V0)
+# 14
+x = F(40); chk('14 eq', x * (x - 22), 9 * (x + 40)); chk('14 eB', (x - 22) / (x + 40), F(3, 2) * 6 / x); chk('14 ratio', F(62) / (x - 6), F(31, 17))
+# 18
+v = F(1, 8); u = v
+chk('18 direct', (1 + u) / (1 + v), 1); chk('18 ratio', ((1 + u) / (1 - v)) / ((1 + u) / (1 + v)), F(9, 7)); chk('18 lam', 1 - v, F(7, 8))
+# 20
+vs, vo = 34, 17
+chk('20 app', F(660) * (340 + vo) / (340 - vs), 770); chk('20 rec', F(660) * (340 - vo) / (340 + vs), 570)
 print('ALL OK' if ok else 'FAIL')
