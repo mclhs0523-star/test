@@ -34,7 +34,7 @@ def r6_04():
     a1.set_xlim(0, 2.4); a1.set_ylim(-0.8, 2.2)
     cyl(a2, 0.2, 1.4, 2.0, 0.9, weights=2, seed=5, dots=18)
     a2.add_patch(Rectangle((0.45, -0.34), 0.9, 0.24, fc='#f1d9d4', ec='k', lw=0.8)); T(a2, 0.9, -0.22, '가열 장치', fontsize=6)
-    T(a2, 1.68, 0.45, M('2P,\\ \\frac{3}{2}T'), fontsize=8.5, ha='left'); T(a2, 0.9, -0.62, '(나)', fontsize=10)
+    T(a2, 1.68, 0.45, M('\\frac{3}{2}P,\\ \\frac{6}{5}T'), fontsize=8.5, ha='left'); T(a2, 0.9, -0.62, '(나)', fontsize=10)
     a2.set_xlim(0, 2.4); a2.set_ylim(-0.8, 2.2)
     save(fig, 'r6_04')
 
@@ -45,7 +45,7 @@ def r6_05():
     speaker(ax, 0.6, 0.55, s=0.6); T(ax, 0.55, 1.12, '음원(정지)', fontsize=8)
     soundarcs(ax, 0.9, 0.55, right=True, r0=0.15, dr=0.1)
     detector(ax, 2.9, 0, 0.95, 'S')
-    arrow(ax, 3.25, 0.5, 4.0, 0.5, ms=9); T(ax, 3.62, 0.72, '멀어짐', fontsize=7.5)
+    arrow(ax, 3.25, 0.5, 4.0, 0.5, ms=9); T(ax, 3.62, 0.78, M('\\frac{1}{10}V'), fontsize=9)
     ax.set_xlim(-0.35, 4.45); ax.set_ylim(-0.35, 1.3); save(fig, 'r6_05')
 
 def ab_scene(name, mid):
@@ -72,12 +72,12 @@ def r6_07():
 def r6_08():
     fig, ax = new(2.3, 2.1, eq=False)
     axes(ax, 3.7, 3.3, '부피', '압력')
-    u = 0.85; A = (u, 3 * u); B = (3 * u, u)
+    u = 0.68; A = (u, 4 * u); B = (4 * u, u)
     seg(ax, *A, *B, frac=0.55)
     dot(ax, *A, 'A', 0.15, 0.13, fontsize=9); dot(ax, *B, 'B', 0.15, 0.12, fontsize=9)
-    dashed(ax, [u, u], [0, 3 * u], c='0.6', lw=0.5); dashed(ax, [3 * u, 3 * u], [0, u], c='0.6', lw=0.5)
-    dashed(ax, [0, u], [3 * u, 3 * u], c='0.6', lw=0.5); dashed(ax, [0, 3 * u], [u, u], c='0.6', lw=0.5)
-    lab_x(ax, u, 'V', fs=9); lab_x(ax, 3 * u, '3V', fs=9); lab_y(ax, u, 'P', fs=9); lab_y(ax, 3 * u, '3P', fs=9)
+    dashed(ax, [u, u], [0, 4 * u], c='0.6', lw=0.5); dashed(ax, [4 * u, 4 * u], [0, u], c='0.6', lw=0.5)
+    dashed(ax, [0, u], [4 * u, 4 * u], c='0.6', lw=0.5); dashed(ax, [0, 4 * u], [u, u], c='0.6', lw=0.5)
+    lab_x(ax, u, 'V', fs=9); lab_x(ax, 4 * u, '4V', fs=9); lab_y(ax, u, 'P', fs=9); lab_y(ax, 4 * u, '4P', fs=9)
     ax.set_xlim(-0.5, 3.8); ax.set_ylim(-0.45, 3.35); save(fig, 'r6_08')
 
 def r6_09(): snapshots('r6_09', 3, 4, ticks=(1, 2, 3, 4, 5), xmax=5.75)
@@ -199,7 +199,7 @@ def r6_22():
 # 23. 용수철(k / 4k)에 달린 음파 발생기, P–O–Q, 오른쪽 측정기
 def r6_23():
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.4, 2.5))
-    for a, ks, lab in ((a1, 'k', '(가)'), (a2, '4k', '(나)')):
+    for a, ks, lab in ((a1, '200\\ \\rm N/m', '(가)'), (a2, '800\\ \\rm N/m', '(나)')):
         a.set_axis_off(); a.set_aspect('equal')
         a.plot([-0.1, 4.6], [0, 0], 'k', lw=1)
         wall(a, 0, 0, 0.85)

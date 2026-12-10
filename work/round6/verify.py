@@ -14,18 +14,23 @@ def solve(g, lo, hi):
         else: hi = m
     return (lo + hi) / 2
 
-# 1  Q=-50, W=-20
-chk('1 dU', -50 - (-20), -30)
+# 1  Q=-50, W=-20, U0=300
+dU = -50 - (-20); chk('1 dU', dU, -30); chk('1 ratio', F(-dU, 50), F(3, 5)); chk('1 KE', F(300 + dU, 300), F(9, 10))
+chk('1 trap', F(300 - 70, 300), F(23, 30))
+# 2
+chk('2 W_AC', 150, 150); chk('2 diff', 240 - 150, 90)
 # 3
-Q1 = F(5) / (1 - F(2, 7)); chk('3 Q1', Q1, 7); chk('3 W', Q1 - 5, 2); chk('3 W/out', F(2, 5), (Q1 - 5) / 5)
+Q1 = F(8) / (1 - F(3, 11)); chk('3 Q1', Q1, 11); chk('3 W', Q1 - 8, 3); chk('3 W/out', (Q1 - 8) / 8, F(3, 8))
 # 4
-chk('4 V', F(3, 2) / 2, F(3, 4))
+Vn = F(6, 5) / F(3, 2); chk('4 V', Vn, F(4, 5)); chk('4 n', 1 / Vn, F(5, 4))
+# 5
+chk('5 f', 1 - F(1, 10), F(9, 10))
 # 6
-v = F(1, 5); chk('6 ratio', (1 + v) / (1 - v), F(3, 2)); chk('6 trap', 1 / (1 - v), F(5, 4))
-# 7  열린 관 v/2l = 닫힌 관 v/4L -> L = l/2
-chk('7 L', F(1, 2) * 2, 1)
-# 8  P = 4P - (P/V)x, PV max at x = 2V
-chk('8 W', F(3 + 1, 2) * 2, 4); chk('8 Tmax', F(2 * 2, 3), F(4, 3))
+v = F(1, 7); fA = 1 / (1 + v); fB = 1 / (1 - v); chk('6 fA', fA, F(7, 8)); chk('6 ratio', fB / fA, F(4, 3))
+# 7
+lA, lB = 1, 2; chk('7 fA', F(340, lA), 340); chk('7 fB', F(340, lB), 170); chk('7 L', F(340, 4 * 340), F(1, 4)); chk('7 f(1m)', F(340, 4), 85)
+# 8  P = 5P - (P/V)x
+chk('8 W', F(4 + 1, 2) * 3, F(15, 2)); x = F(5, 2); chk('8 Tmax', x * (5 - x) / 4, F(25, 16))
 # 9
 lam = F(4, 3); chk('9 f', F(1) / lam, F(3, 4))
 # 10
@@ -62,11 +67,10 @@ for c in (2 + math.sqrt(21), 4 + math.sqrt(23), 6 + math.sqrt(21), 8 + math.sqrt
 dU = F(4, 5); Q3 = -F(5, 3) * dU; chk('19 Q3', Q3, -F(4, 3)); W3 = Q3 + dU; chk('19 W3', W3, -F(8, 15))
 e19 = (1 + W3) / (1 + dU); chk('19 e', e19, F(7, 27)); chk('19 trap', (1 + W3) / 1, F(7, 15))
 xx = solve(lambda x: x * math.log(x) / (x - 1) - 15 / 8, 1.01, 20); print('   19 T_B/T_A = V_C/V_A =', round(xx, 4))
-# 20
-e = F(3, 16); WCA = 1 + F(3, 2) - e * F(5, 2); chk('20 WCA', WCA, F(65, 32))
-chk('20 trap1', 1 - e * F(5, 2), F(17, 32)); chk('20 trap2', 1 + F(3, 2) - e, F(37, 16))
+# 20  Q_AB = 5W0, W_AB = 2W0, W_BC = 3W0 (단원자 2:3:5와 일치, W_BC = ΔU_AB)
+e = F(3, 16); WCA = 2 + 3 - e * 5; chk('20 WCA', WCA, F(65, 16))
+chk('20 trap1', 2 - e * 5, F(17, 16)); chk('20 trap2', 5 - e * 2, F(37, 8)); chk('20 consistent', F(3, 2) * 2, 3)
 xr = solve(lambda x: math.log(x) / (x - 1) - 13 / 16, 1.01, 5); print('   20 V_B/V_A =', round(xr, 4))
-chk('20 e check', 1 - math.log(xr) / (xr - 1), 3 / 16)
 # 21  A: k, m / B: 2k, 4m, kxA = 2k xB
 wA = 1; wB = math.sqrt(2 / 4); chk('21 TB/TA', wA / wB, math.sqrt(2))
 xA = 1; xB = F(1, 2); chk('21 vB/vA', xB * wB / (xA * wA), math.sqrt(2) / 4)
@@ -75,16 +79,8 @@ chk('21 E', F(1, 2) * 1 * xA ** 2 / (F(1, 2) * 2 * xB ** 2), 2)
 chk('22 amp', F(2 * 1, 1) / F(3, 2), F(4, 3)); chk('22 m', F(3, 2) ** 2, F(9, 4))
 chk('22 phase', F(3, 4) / F(3, 2), F(1, 2))
 # 23
-vm = F(340) * (171 - 169) / (171 + 169); chk('23 vmax', vm, 2)
-om = vm / F(1, 10); chk('23 omega', om, 20); kk = F(1, 2) * om ** 2; chk('23 k', kk, 200)
-chk('23 trap k', F(1, 2) * (vm / F(2, 10)) ** 2, 50)
-vm2 = F(1, 10) * 2 * om; chk('23 vmax2', vm2, 4); chk('23 ratio2', (340 + vm2) / (340 - vm2), F(43, 42))
-# 24 단위 P0V0
-QAB = F(3, 2) * (9 - 1) + F(1 + 3, 2) * 2; chk('24 QAB', QAB, 16)
-QBC = F(3, 2) * (3 - 9); QCA = F(5, 2) * 1 * (1 - 3); chk('24 cycle', QAB + QBC + QCA, 2)
-eA = F(2, 16)
-QDE = F(3, 2) * (3 - 1); QEF = F(5, 2) * 3 * 2; QFG = F(3, 2) * (3 - 9); QGD = F(5, 2) * 1 * (1 - 3)
-chk('24 cycle2', QDE + QEF + QFG + QGD, 4); eB = F(4, QDE + QEF); chk('24 eB', eB, F(2, 9))
-chk('24 ratio', eB / eA, F(16, 9)); chk('24 heat cmp', QAB < QDE + QEF, True)
-chk('24 TF', 3 * 3, 9)
+om = math.sqrt(200 / 0.5); chk('23 omega', om, 20); chk('23 vmax', 0.1 * om, 2); chk('23 trap', 0.2 * om, 4)
+chk('23 (나) vmax', 0.1 * math.sqrt(800 / 0.5), 4)
+# 24 (가) 삼각형, (나) E(V0,3P0)→F(3V0,3P0)
+chk('24 W가', F(1, 2) * 2 * 2, 2); chk('24 W_EF', 3 * 2, 6); chk('24 VF', F(9, 3), 3); chk('24 TB', 3 * 3, 9)
 print('ALL OK' if ok else 'FAIL')
