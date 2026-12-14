@@ -7,9 +7,9 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
-import { buildCharacter, applyPose, setFace } from './character.js';
+import { buildCharacter, applyPose, setFace, buildBall, applyBallPose, makeSword } from './character.js';
 import { makeFaceTextures } from './face.js';
-import { makeSky, buildVoid, buildHall, buildReveal, buildStage, buildBedroom, buildSky, canvasTex } from './env.js';
+import { makeSky, buildVoid, buildHall, buildReveal, buildStage, buildBedroom, buildSky, canvasTex, glowTex, rng } from './env.js';
 import { SHOTS, FLASHES, FADES } from './shots.js';
 import { singingAt } from './lyrics.js';
 
@@ -52,7 +52,7 @@ const grade = new ShaderPass({
 });
 composer.addPass(grade);
 
-let sets = {}, C, audio, sky, beats = [];
+let sets = {}, C, audio, sky, beats = [], CAST = {}, sparks, flySword;
 
 async function init() {
   await Promise.all([document.fonts.load(`bold 60px "Noto Sans CJK KR"`), document.fonts.load(`italic 40px "Noto Serif CJK KR"`)]).catch(() => {});
@@ -65,8 +65,24 @@ async function init() {
   sets.void = buildVoid(ctx); sets.hall = buildHall(ctx); sets.reveal = buildReveal(ctx);
   sets.stage = buildStage(ctx); sets.bedroom = buildBedroom(ctx); sets.sky = buildSky(ctx);
   for (const s of Object.values(sets)) { s.visible = false; scene.add(s); }
-  C = buildCharacter(makeFaceTextures());
+  C = buildCharacter(makeFaceTextures(), { swordColor: 0x7ab8ff });
   scene.add(C.root);
+  CAST.prof = buildCharacter(makeFaceTextures({ glasses: true, mustache: true, wrinkles: true, iris: ['#2a1a10', '#5a3a22', '#8a6040'], eyeW: 92, eyeH: 92, brow: '#8a8a8a', browW: 13, lash: '#2a2a2a', flick: false, blush: 0.08 }),
+    { outfit: 'suit', hair: 'prof', wings: false, swordColor: 0xff4a5a, col: { hair: 0xbdbdbd, hairD: 0x9a9a9a, skin: 0xf0cdb6, shirt: 0xf4f4f4, pants: 0x3b3028, shoes: 0x1a1a1a, tie: 0x9a2030, sleeve: 0x6b4a32, cuff: 0xf4f4f4, collar: 0x5a3c28 },
+      pal: { a: '#6e4c33', b: '#5e3f2a', trim: '#5a3c28', trim2: '#5a3c28', stripes: false, hem: '#4a3020' } });
+  CAST.blue = buildCharacter(makeFaceTextures({ iris: ['#3a2410', '#6b4422', '#a07040'], eyeW: 100, eyeH: 108, brow: '#1a2a60', stubble: true, lash: '#1a1a1a', flick: false, blush: 0.12 }),
+    { outfit: 'hoodie', hood: false, hair: 'mohawk', wings: false, col: { hair: 0x2f86e0, hairD: 0x2a2f3a, skin: 0xf1c9b0, shirt: 0x1e3a66, pants: 0x1c2030, shoes: 0x222222, sleeve: 0x2e5a96, cuff: 0x2e5a96 },
+      pal: { a: '#356aa8', b: '#2c5890', trim: '#1e3d66', trim2: '#2e5a96', stripes: false, hem: '#22487a' } });
+  CAST.gray = buildCharacter(makeFaceTextures({ iris: ['#1a1210', '#3a2a20', '#5a4434'], eyeW: 86, eyeH: 70, brow: '#1a1a1a', browW: 12, lash: '#111111', flick: false, blush: 0.15 }),
+    { outfit: 'hoodie', hair: 'short', wings: false, headW: 1.1, bodyW: 1.12, col: { hair: 0x17171a, hairD: 0x101012, skin: 0xeac7ad, shirt: 0x9a9ca2, pants: 0x2a2d35, shoes: 0xeeeeee, sleeve: 0xb9bcc4, cuff: 0xa5a8b0 },
+      pal: { a: '#bcbfc6', b: '#aeb1b9', trim: '#d9dbe0', trim2: '#8a8d96', stripes: false, hem: '#9a9da5' } });
+  CAST.ball = buildBall(makeFaceTextures({ iris: ['#1a1210', '#3a2a20', '#5a4434'], eyeW: 70, eyeH: 46, brow: '#1a1a1a', browW: 11, lash: '#1a1a1a', flick: false, blush: 0.4 }));
+  for (const c of Object.values(CAST)) { c.root.visible = false; scene.add(c.root); }
+  // clash sparks + a free-flying sword
+  const SP = 240; const spPos = new Float32Array(SP * 3); const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
+  sparks = new THREE.Points(spGeo, new THREE.PointsMaterial({ map: glowTex, color: new THREE.Color(0xffd890).multiplyScalar(2), size: 0.07, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  sparks.frustumCulled = false; scene.add(sparks); sparks.userData.pos = spPos;
+  flySword = makeSword(0xff4a5a); scene.add(flySword); flySword.visible = false;
   C.phoneScreenMat.map = canvasTex(256, 512, (x, w, h) => {
     x.fillStyle = '#0d1030'; x.fillRect(0, 0, w, h); x.textAlign = 'center';
     x.fillStyle = '#9fb4ff'; x.font = `bold 26px "Noto Sans CJK KR"`; x.fillText('합격자 발표', w / 2, 90);
@@ -98,7 +114,7 @@ export function renderAt(t) {
   const A = audioAt(t);
   let si = 0; while (si + 1 < SHOTS.length && SHOTS[si + 1].t0 <= t) si++;
   const S = SHOTS[si]; const t1 = SHOTS[si + 1]?.t0 ?? 999; const lt = t - S.t0; const d = t1 - S.t0; const k = Math.min(1, lt / d);
-  const X = { t, lt, d, k, A };
+  const X = { t, lt, d, k, A, beatAt: (tt) => audioAt(tt).beatPos };
 
   // set + environment
   for (const [name, s] of Object.entries(sets)) s.visible = name === S.env;
@@ -125,7 +141,30 @@ export function renderAt(t) {
   const n8 = Math.floor(A.beatPos * 2), h8 = Math.sin(n8 * 12.9898) * 43758.5453 % 1;
   if (S.sing && singingAt(t) && !blink && Math.abs(h8) > 0.25 && (A.beatPos * 2) % 1 < 0.6) face = typeof S.sing === 'function' ? S.sing(X) : S.sing;
   setFace(C, face, blink);
-  C.phone.visible = !!ch.phone; C.pencil.visible = !!ch.pencil;
+  C.phone.visible = !!ch.phone; C.pencil.visible = !!ch.pencil; C.sword.visible = !!ch.sword;
+
+  // supporting cast
+  for (const c of Object.values(CAST)) c.root.visible = false;
+  for (const e of (S.cast ? S.cast(X) : [])) {
+    const c = CAST[e.id]; if (!c) continue;
+    c.root.visible = true; c.root.position.set(...(e.pos || [0, 0, 0])); c.root.rotation.set(0, e.rotY || 0, e.rotZ || 0);
+    if (c.ball) applyBallPose(c, e.pose, t); else applyPose(c, e.pose);
+    const bl = ((t + 1.1 + (e.pos?.[0] || 0)) % 3.7) < 0.12 && !c.ball;
+    setFace(c, e.face || 'neutral', bl);
+    if (c.sword) c.sword.visible = !!e.sword;
+  }
+  // effects
+  const fx = S.fx ? S.fx(X) : {};
+  sparks.visible = !!fx.sparks;
+  if (fx.sparks) { const sp = sparks.userData.pos; let n = 0;
+    for (const s of fx.sparks) { const r = rng(s.seed * 7919 + 13); for (let i = 0; i < 80 && n < 240; i++, n++) {
+      const u = r() * 2 - 1, a = r() * 6.283, q = Math.sqrt(1 - u * u), v = 2 + r() * 4, age = s.age;
+      sp[n * 3] = s.p[0] + q * Math.cos(a) * v * age; sp[n * 3 + 1] = s.p[1] + u * v * age - 4.9 * age * age; sp[n * 3 + 2] = s.p[2] + q * Math.sin(a) * v * age; } }
+    for (; n < 240; n++) sp[n * 3 + 1] = -100;
+    sparks.geometry.attributes.position.needsUpdate = true;
+    sparks.material.opacity = Math.max(0, 1 - Math.max(...fx.sparks.map(s => s.age)) * 2.2); }
+  flySword.visible = !!fx.flySword;
+  if (fx.flySword) { flySword.position.set(...fx.flySword.p); flySword.rotation.set(...fx.flySword.r); }
 
   // camera
   const cam = S.cam(X);

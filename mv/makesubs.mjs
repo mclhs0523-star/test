@@ -20,6 +20,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 const ev = (st, a, b, txt) => { ass += `Dialogue: 0,${ts(a)},${ts(b)},${st},,0,0,0,,${txt}\n`; };
 ev('Title', 0.9, 5.6, '{\\fad(500,400)\\pos(640,330)}360번의 절규');
 ev('Sub', 1.4, 5.6, '{\\fad(500,400)\\pos(640,420)}본창섭');
+ev('Title', 98.9, 101.0, '{\\fad(200,400)\\pos(640,140)\\fs70}⚔ 최후의 결투 ⚔');
+ev('Sub', 99.2, 101.0, '{\\fad(200,400)\\pos(640,215)}주인공  VS  교수');
 for (const l of LYRICS) ev('Lyric', l.start, l.end, `{\\fad(150,150)}${l.text}`);
 ev('Title', 126.6, 129.6, '{\\fad(600,500)\\pos(640,300)}360번의 절규');
 ev('Sub', 127.2, 129.6, '{\\fad(600,500)\\pos(640,390)}다시 일어설 모든 수험생에게');

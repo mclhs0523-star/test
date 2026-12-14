@@ -3,15 +3,17 @@ import * as THREE from 'three';
 
 const W = 512, H = 512;
 const EYE_Y = 236, EYE_DX = 108, CX = 256;
+let ST = {};
+const DEFAULT_STYLE = { eyeW: 112, eyeH: 132, iris: ['#0b1f8a', '#2457e6', '#8fc4ff'], lash: '#121735', brow: '#13207a', browW: 9, browLen: 44, glasses: false, mustache: false, blush: 0.25, flick: true };
 
 function eye(ctx, x, y, side, o) {
   // side: -1 viewer-left (character's right eye), +1 viewer-right
-  const w = 112, h = 132 * o.open;
+  const w = ST.eyeW, h = ST.eyeH * o.open;
   ctx.save();
   ctx.translate(x, y);
   if (o.open < 0.15) {
     // closed eye: curved lash line
-    ctx.strokeStyle = '#141a3a'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.strokeStyle = ST.lash; ctx.lineWidth = 9; ctx.lineCap = 'round';
     ctx.beginPath();
     if (o.happy) { ctx.moveTo(-w / 2, 10); ctx.quadraticCurveTo(0, -26, w / 2, 10); }
     else { ctx.moveTo(-w / 2, -4); ctx.quadraticCurveTo(0, 22, w / 2, -4); }
@@ -23,9 +25,9 @@ function eye(ctx, x, y, side, o) {
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.ellipse(0, 6, w / 2, h / 2, 0, 0, Math.PI * 2); ctx.fill();
   // iris
-  const ir = 48, ih = Math.min(60, h / 2 + 4);
+  const ir = ST.eyeW * 0.43, ih = Math.min(ST.eyeH * 0.45, h / 2 + 4);
   const g = ctx.createLinearGradient(0, -ih, 0, ih);
-  g.addColorStop(0, '#0b1f8a'); g.addColorStop(0.55, '#2457e6'); g.addColorStop(1, '#8fc4ff');
+  g.addColorStop(0, ST.iris[0]); g.addColorStop(0.55, ST.iris[1]); g.addColorStop(1, ST.iris[2]);
   ctx.save();
   ctx.beginPath(); ctx.ellipse(0, 6, w / 2, h / 2, 0, 0, Math.PI * 2); ctx.clip();
   const px = (o.lookX || 0) * 10, py = (o.lookY || 0) * 8;
@@ -33,10 +35,10 @@ function eye(ctx, x, y, side, o) {
   ctx.beginPath(); ctx.ellipse(px, 10 + py, ir, ih, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#0a1450'; ctx.lineWidth = 4; ctx.stroke();
   ctx.fillStyle = '#050a30';
-  ctx.beginPath(); ctx.ellipse(px, 12 + py, 20 * (o.pupil || 1), 28 * (o.pupil || 1), 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(px, 12 + py, ir * 0.42 * (o.pupil || 1), ih * 0.47 * (o.pupil || 1), 0, 0, Math.PI * 2); ctx.fill();
   // highlights
   ctx.fillStyle = 'rgba(255,255,255,0.95)';
-  ctx.beginPath(); ctx.ellipse(px - 14, py - 10, 11, 13, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(px - ir * 0.3, py - ih * 0.17, ir * 0.23, ih * 0.22, 0, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.ellipse(px + 14, py + 30, 5, 5, 0, 0, Math.PI * 2); ctx.fill();
   if (o.teary) {
     ctx.fillStyle = 'rgba(200,235,255,0.55)';
@@ -44,12 +46,12 @@ function eye(ctx, x, y, side, o) {
   }
   ctx.restore();
   // upper lash
-  ctx.strokeStyle = '#121735'; ctx.lineCap = 'round';
+  ctx.strokeStyle = ST.lash; ctx.lineCap = 'round';
   ctx.lineWidth = 11;
   ctx.beginPath();
   ctx.ellipse(0, 6, w / 2 + 2, h / 2 + 2, 0, Math.PI * 1.08, Math.PI * 1.92);
   ctx.stroke();
-  ctx.lineWidth = 5;
+  ctx.lineWidth = ST.flick ? 5 : 0.01;
   ctx.beginPath(); // outer flick
   ctx.moveTo(side * (w / 2 - 2), -h / 2 + 18); ctx.lineTo(side * (w / 2 + 10), -h / 2 + 8);
   ctx.stroke();
@@ -60,12 +62,12 @@ function eye(ctx, x, y, side, o) {
 }
 
 function brow(ctx, x, y, side, o) {
-  ctx.save(); ctx.translate(x, y - 96 - (o.browUp || 0));
+  ctx.save(); ctx.translate(x, y - ST.eyeH * 0.73 - (o.browUp || 0));
   // tilt: positive = inner end raised (sad), negative = inner end lowered (angry)
   const tilt = o.browTilt || 0;
   ctx.rotate(-side * tilt);
-  ctx.strokeStyle = '#13207a'; ctx.lineWidth = 9; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-44, 4); ctx.quadraticCurveTo(0, -8, 44, 4); ctx.stroke();
+  ctx.strokeStyle = ST.brow; ctx.lineWidth = ST.browW; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-ST.browLen, 4); ctx.quadraticCurveTo(0, -8, ST.browLen, 4); ctx.stroke();
   ctx.restore();
 }
 
@@ -94,6 +96,10 @@ function mouth(ctx, o) {
     case 'wail':
       ctx.fillStyle = '#6b1d24';
       ctx.beginPath(); ctx.moveTo(-30, 14); ctx.quadraticCurveTo(0, -14, 30, 14); ctx.quadraticCurveTo(0, 36, -30, 14); ctx.fill(); ctx.stroke();
+      break;
+    case 'smirk':
+      ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-52, -10); ctx.quadraticCurveTo(0, 22, 52, -10); ctx.stroke();
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-60, -18); ctx.quadraticCurveTo(-52, -8, -50, -2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(60, -18); ctx.quadraticCurveTo(52, -8, 50, -2); ctx.stroke();
       break;
     case 'smile':
       ctx.beginPath(); ctx.moveTo(-24, -2); ctx.quadraticCurveTo(0, 18, 24, -2); ctx.stroke();
@@ -133,6 +139,27 @@ function tears(ctx, amount) {
   }
 }
 
+function glasses(ctx) {
+  ctx.strokeStyle = '#2a2a2a'; ctx.lineWidth = 8;
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.roundRect(CX + s * EYE_DX - 78, EYE_Y - 62, 156, 128, 26); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(CX - EYE_DX + 78, EYE_Y - 20); ctx.quadraticCurveTo(CX, EYE_Y - 40, CX + EYE_DX - 78, EYE_Y - 20); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.roundRect(CX + s * EYE_DX - 74, EYE_Y - 58, 148, 120, 24); ctx.fill(); }
+}
+function mustache(ctx) {
+  ctx.fillStyle = '#b8b8b8'; ctx.strokeStyle = '#7a7a7a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(CX, 372); ctx.quadraticCurveTo(CX - 40, 360, CX - 78, 398); ctx.quadraticCurveTo(CX - 40, 384, CX, 390);
+  ctx.quadraticCurveTo(CX + 40, 384, CX + 78, 398); ctx.quadraticCurveTo(CX + 40, 360, CX, 372); ctx.fill(); ctx.stroke();
+}
+function stubble(ctx) {
+  ctx.fillStyle = 'rgba(70,60,60,0.28)';
+  let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 900; i++) { const a = r() * Math.PI, rr = 150 + r() * 90; const x = CX + Math.cos(a) * rr * 0.95, y = 300 + Math.sin(a) * rr * 0.9; if (y > 330 && y < 512) ctx.fillRect(x, y, 3, 3); }
+}
+function wrinkles(ctx) {
+  ctx.strokeStyle = 'rgba(150,90,80,0.5)'; ctx.lineWidth = 3;
+  for (const dy of [0, 14]) { ctx.beginPath(); ctx.moveTo(CX - 60, 70 + dy); ctx.quadraticCurveTo(CX, 62 + dy, CX + 60, 70 + dy); ctx.stroke(); }
+}
 function nose(ctx) {
   ctx.strokeStyle = 'rgba(160,100,90,0.7)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(CX + 4, 328); ctx.lineTo(CX - 2, 340); ctx.stroke();
@@ -148,10 +175,13 @@ const EXPR = {
   angry: { open: 0.85, mouth: 'grit', browTilt: -0.35 },
   determined: { open: 0.92, mouth: 'smile', browTilt: -0.2 },
   smile: { open: 0, happy: true, mouth: 'grin', browUp: 6 },
+  smug: { open: 0, happy: true, mouth: 'smirk', browUp: 4 },
+  laugh: { open: 0, happy: true, mouth: 'open' },
   smileTear: { open: 0.9, mouth: 'smile', browTilt: 0.12, teary: true, tears: 0.6 },
 };
 
-export function makeFaceTextures() {
+export function makeFaceTextures(style = {}) {
+  ST = { ...DEFAULT_STYLE, ...style };
   const tex = {};
   for (const [name, o] of Object.entries(EXPR)) {
     for (const blink of [false, true]) {
@@ -160,12 +190,16 @@ export function makeFaceTextures() {
       ctx.clearRect(0, 0, W, H);
       // blush
       const bl = ctx.createRadialGradient(0, 0, 0, 0, 0, 40);
-      bl.addColorStop(0, 'rgba(255,140,140,0.25)'); bl.addColorStop(1, 'rgba(255,140,140,0)');
+      bl.addColorStop(0, `rgba(255,140,140,${ST.blush})`); bl.addColorStop(1, 'rgba(255,140,140,0)');
       for (const s of [-1, 1]) { ctx.save(); ctx.translate(CX + s * 120, 330); ctx.fillStyle = bl; ctx.fillRect(-40, -40, 80, 80); ctx.restore(); }
       const oo = { ...o, open: blink ? 0 : o.open };
       for (const s of [-1, 1]) { brow(ctx, CX + s * EYE_DX, EYE_Y, s, oo); eye(ctx, CX + s * EYE_DX, EYE_Y, s, oo); }
+      if (ST.glasses) glasses(ctx);
+      if (ST.wrinkles) wrinkles(ctx);
+      if (ST.stubble) stubble(ctx);
       nose(ctx);
       mouth(ctx, oo);
+      if (ST.mustache) mustache(ctx);
       tears(ctx, o.tears || 0);
       const t = new THREE.CanvasTexture(c);
       t.colorSpace = THREE.SRGBColorSpace;

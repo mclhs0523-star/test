@@ -14,6 +14,8 @@ Style: Sub,Noto Sans CJK KR,34,&H00E8F0FF,&H00FFFFFF,&H00602010,&H80000000,0,0,0
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 0,0:00:00.90,0:00:05.60,Title,,0,0,0,,{\fad(500,400)\pos(640,330)}360번의 절규
 Dialogue: 0,0:00:01.40,0:00:05.60,Sub,,0,0,0,,{\fad(500,400)\pos(640,420)}본창섭
+Dialogue: 0,0:01:38.90,0:01:41.00,Title,,0,0,0,,{\fad(200,400)\pos(640,140)\fs70}⚔ 최후의 결투 ⚔
+Dialogue: 0,0:01:39.20,0:01:41.00,Sub,,0,0,0,,{\fad(200,400)\pos(640,215)}주인공  VS  교수
 Dialogue: 0,0:00:06.20,0:00:09.26,Lyric,,0,0,0,,{\fad(150,150)}수만 명의 고삼들, 같은 꿈을 꾸며 달려왔지
 Dialogue: 0,0:00:09.36,0:00:12.42,Lyric,,0,0,0,,{\fad(150,150)}수능 날, 그 떨림, 아직도 잊을 수가 없어
 Dialogue: 0,0:00:12.52,0:00:15.58,Lyric,,0,0,0,,{\fad(150,150)}최선을 다했기에 후회는 없다 생각했는데
